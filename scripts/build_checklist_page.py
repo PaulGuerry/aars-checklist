@@ -9,7 +9,10 @@ Usage
   build_checklist_page.py --items data/aars_checklist_items.tsv --scores data/aars_checklist_scores.tsv \\
       --hpo-trees ~/GITHUB/ALPHI/hp_trees.json --template site/checklist_template.html \\
       --out docs/index.html [--title "..."] [--hpo-version 2025-xx-xx] [--colours "#d9822b,#3f7fd0,#7b52b9"] \
-      [--labels-fr hp-fr.babelon.tsv]
+      [--labels-fr hp-fr.babelon.tsv] [--measurements data/aars_checklist_measurements.tsv]
+
+Laboratory values (--measurements): one row per test, with its item, units (UCUM), LOINC codes and
+directions aligned with the units (or a single value for all), and the HPO term the value informs.
 
 French: item, section and caveat texts come from the item_fr, section_fr and caveats_fr columns of
 the item table; HPO term labels from an HPO Babelon language profile (--labels-fr, e.g. the French
@@ -42,6 +45,7 @@ def main():
     ap.add_argument("--title", default="Record-review checklist: cytosolic aminoacyl-tRNA synthetase deficiencies")
     ap.add_argument("--hpo-version", default="unknown")
     ap.add_argument("--title-fr", default="Grille de relecture des dossiers : déficits en aminoacyl-ARNt synthétases cytosoliques")
+    ap.add_argument("--measurements", help="TSV of laboratory tests per item")
     ap.add_argument("--labels-fr", help="HPO Babelon TSV with French labels (rdfs:label rows)")
     ap.add_argument("--group-names-fr", default="Hepato-pulmonary=Hépato-pulmonaire,Leukoencephalopathy=Leucoencéphalopathie,"
                                                 "Microcephalic NDD=TND avec microcéphalie")
@@ -63,6 +67,14 @@ def main():
                     and (b.get("translation_value") or "").strip() and b.get("translation_status", "") != "NOT_TRANSLATED":
                 fr.setdefault(norm(b["subject_id"]), b["translation_value"].strip())
 
+    meas = {}
+    if a.measurements:
+        for m in csv.DictReader(open(ex(a.measurements), encoding="utf-8"), delimiter="\t"):
+            units = [u.strip() for u in m["units"].split(",")]
+            align = lambda txt: (lambda v: v if len(v) == len(units) else [v[0]] * len(units))([x.strip() for x in txt.split(",")])
+            meas.setdefault(m["item_id"], []).append(
+                {"key": m["key"], "label": m["analyte"], "label_fr": m.get("analyte_fr") or m["analyte"], "units": units,
+                 "loinc": align(m["loinc"]), "loinc_label": m["loinc_label"], "dir": align(m["direction"]), "hpo": m["hpo"].strip()})
     items, used = [], set()
     for r in csv.DictReader(open(ex(a.items), encoding="utf-8"), delimiter="\t"):
         s = scores.get(r["item_id"])
@@ -83,9 +95,16 @@ def main():
               "gain": float(s["greedy_gain_bits"]), "rank": int(s["greedy_rank"]),
               "completeness": float(s["completeness_bits"]),
               "groups": {g: {"k": int(s[f"k_{g}"]), "n": int(s[f"n_{g}"])} for g in groups}}
-        used |= {t["id"] for t in it["excludes"] + it["subitems"]}
+        it["measures"] = meas.pop(r["item_id"], [])
+        own = {t["id"] for t in it["excludes"] + it["subitems"]}
+        for m in it["measures"]:
+            if m["hpo"] and m["hpo"] not in own:
+                print(f"WARNING {r['item_id']}: {m['key']} informs {m['hpo']}, which is not among the item's terms")
+        used |= own
         items.append(it)
 
+    for k in meas:
+        print(f"WARNING: measurements for unknown item {k}")
     # ancestors of each term among the checklist's own terms (to catch "absent parent, present child")
     ancestors = {t: sorted(anc(t) & used) for t in sorted(used)}
     data = {"title": a.title, "title_fr": a.title_fr, "built": datetime.date.today().isoformat(), "hpo_version": a.hpo_version,

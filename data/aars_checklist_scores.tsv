@@ -1,5 +1,5 @@
 item_id	section	item	n_abnormal	n_normal	n_unknown	documented	abn_Hepato-pulmonary	k_Hepato-pulmonary	n_Hepato-pulmonary	abn_Leukoencephalopathy	k_Leukoencephalopathy	n_Leukoencephalopathy	abn_Microcephalic NDD	k_Microcephalic NDD	n_Microcephalic NDD	mi_bits	n_known	mi_known_bits	completeness_bits	greedy_rank	greedy_gain_bits
-liver_tests	Liver	Liver enzymes and bilirubin (ALT, AST, GGT, bilirubin)	78	34	191	0.37	0.805	70	87	0.023	2	88	0.047	6	128	0.4575	112	0.3413	3.641	1	0.4527
+liver_tests	Liver	Liver enzymes and bilirubin (ALT, AST, GGT, bilirubin)	78	34	191	0.37	0.805	70	87	0.023	2	88	0.047	6	128	0.4575	112	0.3413	3.979	1	0.4527
 chest	Respiratory	Chest imaging (CT preferred)	70	18	215	0.29	0.667	58	87	0.057	5	88	0.055	7	128	0.2955	88	0.0313	2.103	2	0.2217
 ofc	Growth	Head circumference, serial	173	22	108	0.644	0.368	32	87	0.375	33	88	0.844	108	128	0.1716	195	0.096	2.37	3	0.1622
 face	Head and neck	Dysmorphology examination	92	0	211	0.304	0.23	20	87	0.159	14	88	0.453	58	128	0.059	92	0.0	0.886	4	0.1124
@@ -21,7 +21,7 @@ abdo_us	Liver	Abdominal ultrasound (liver, spleen, ascites)	78	24	201	0.337	0.70
 cbc	Blood	Full blood count	67	3	233	0.231	0.552	48	87	0.057	5	88	0.109	14	128	0.1755	70	0.0232	1.857	20	0.0
 heart	Heart	Echocardiography	19	33	251	0.172	0.034	3	87	0.068	6	88	0.078	10	128	0.0046	52	0.0105	0.561	21	0.0
 immune	Immune	Infections and immunoglobulins	29	14	260	0.142	0.241	21	87	0.023	2	88	0.047	6	128	0.0655	43	0.0305	0.574	22	0.0
-kidney	Kidney	Renal function, urinalysis and renal ultrasound	20	32	251	0.172	0.161	14	87	0.023	2	88	0.031	4	128	0.0379	52	0.1715	0.555	23	0.0
+kidney	Kidney	Renal function, urinalysis and renal ultrasound	20	39	244	0.195	0.161	14	87	0.023	2	88	0.031	4	128	0.0379	59	0.0974	0.555	23	0.0
 metabolic	Metabolism	Glucose, lactate, ammonia and acid-base status	37	17	249	0.178	0.276	24	87	0.102	9	88	0.031	4	128	0.0684	54	0.0291	0.925	24	0.0
 msk	Musculoskeletal	Spine and joints	12	7	284	0.063	0.034	3	87	0.034	3	88	0.047	6	128	0.0007	19	0.1515	0.257	25	0.0
 pancreas	Digestive	Pancreatic tests (lipase, faecal elastase)	10	17	276	0.089	0.103	9	87	0.0	0	88	0.008	1	128	0.0436	27	0.275	0.225	26	0.0

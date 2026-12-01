@@ -54,6 +54,14 @@
   .tri button.on[data-v=absent] { background:var(--norm); border-color:var(--norm); color:#fff; }
   .extra { display:grid; grid-template-columns:150px auto 1fr; gap:8px; align-items:center; margin-top:6px; }
   .extra input[type=text] { font-size:.85rem; padding:4px 6px; }
+  .meas { margin-top:8px; }
+  .meas table { border-collapse:collapse; font-size:.82rem; }
+  .meas th { font-weight:500; color:var(--muted); text-align:left; padding:2px 6px; font-size:.74rem; }
+  .meas td { padding:2px 6px; }
+  .meas input[type=text] { width:78px; font-size:.82rem; padding:3px 5px; }
+  .meas select { width:auto; font-size:.82rem; padding:3px 4px; }
+  .flag.high, .flag.low { color:var(--abn); font-weight:600; } .flag.normal { color:var(--norm); }
+  .auto { font-size:.7rem; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:0 5px; margin-left:4px; }
   .caveat { margin:8px 0 0 2.6em; font-size:.8rem; color:#7a5a12; }
   aside { position:sticky; top:14px; align-self:start; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
   aside h2 { font-size:.95rem; margin:0 0 8px; }
@@ -126,6 +134,9 @@ const I18N = {
     stated: p => `stated in ${p}% of published patients`, recAbsent: "Recorded as absent:",
     moreSpecific: "(and all more specific terms)", findings: "Findings:", ageExam: "age at exam",
     illness: "during intercurrent illness", note: "note", other: "other",
+    values: "Values (most abnormal value, with the laboratory's reference range)", value: "value", unit: "unit",
+    refLo: "ref. low", refHi: "ref. high", f_high: "↑ high", f_low: "↓ low", f_normal: "normal", auto: "from value",
+    normalOut: (it, m) => `“${it}” is marked normal, but ${m} is outside its reference range.`,
     progress: (u, a, n, d, r) => `${u} item(s) used. Abnormal ${a}, normal ${n}, not documented ${d}, unanswered ${r}.`,
     noFinding: it => `“${it}” is abnormal but no finding is marked present.`,
     pushed: (a, c, moved) => `${a} cannot be recorded absent, because ${c} recorded present; ` +
@@ -148,6 +159,9 @@ const I18N = {
     stated: p => `renseigné chez ${p} % des patients publiés`, recAbsent: "Enregistré comme absent :",
     moreSpecific: "(ainsi que tous les termes plus spécifiques)", findings: "Signes :", ageExam: "âge à l'examen",
     illness: "pendant une maladie intercurrente", note: "remarque", other: "autre",
+    values: "Valeurs (valeur la plus anormale, avec les normes du laboratoire)", value: "valeur", unit: "unité",
+    refLo: "norme basse", refHi: "norme haute", f_high: "↑ élevé", f_low: "↓ bas", f_normal: "normal", auto: "d'après la valeur",
+    normalOut: (it, m) => `« ${it} » est marqué normal, mais la valeur ${m} est hors des normes.`,
     progress: (u, a, n, d, r) => `${u} item(s) pris en compte. Anormal ${a}, normal ${n}, non documenté ${d}, sans réponse ${r}.`,
     noFinding: it => `« ${it} » est anormal, mais aucun signe n'est marqué présent.`,
     pushed: (a, c, moved) => `Le terme « ${a} » ne peut pas être enregistré comme absent, car ${c} enregistré comme présent ; ` +
@@ -161,7 +175,39 @@ let lang = (() => { try { return localStorage.getItem(KEY + "-lang"); } catch (e
   || ((navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en");
 const T = k => I18N[lang][k] ?? I18N.en[k];
 const L = (o, f) => (lang === "fr" && o[f + "_fr"] != null && o[f + "_fr"] !== "") ? o[f + "_fr"] : o[f];
-const G = DATA.groups, ITEMS = DATA.items;
+const G = DATA.groups, ITEMS = DATA.items, BYID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const UNITS = {"umol/L": "µmol/L", "10*9/L": "×10⁹/L", "ug/g": "µg/g", "{INR}": "INR", "[pH]": "", "mU/L": "mUI/L"};
+const unitLabel = u => UNITS[u] ?? u;
+const num = x => { if (x == null || String(x).trim() === "") return null; const v = parseFloat(String(x).replace(",", ".")); return isNaN(v) ? null : v; };
+function measure(m, v) {   // unit index, direction, flag and whether the linked term is present
+  const ui = Math.max(0, m.units.indexOf(v.u)), dir = m.dir[ui], x = num(v.v), lo = num(v.lo), hi = num(v.hi);
+  let flag = null;
+  if (x != null) flag = hi != null && x > hi ? "high" : lo != null && x < lo ? "low" : (lo != null || hi != null) ? "normal" : null;
+  const judged = flag && (dir === "high" ? hi != null : dir === "low" ? lo != null : dir === "both");
+  const present = judged ? (dir === "both" ? flag !== "normal" : flag === dir) : null;
+  return {ui, unit: m.units[ui], loinc: m.loinc[ui], x, lo, hi, flag, present};
+}
+function autoTerms(it, s) {
+  s.auto = s.auto || {};
+  for (const m of it.measures || []) {
+    if (!m.hpo) continue;
+    const r = measure(m, (s.vals || {})[m.key] || {});
+    if (r.present != null) { s.terms[m.hpo] = r.present ? "present" : "absent"; s.auto[m.hpo] = true; }
+    else if (s.auto[m.hpo]) { delete s.terms[m.hpo]; delete s.auto[m.hpo]; }
+  }
+}
+const refText = r => r.lo != null && r.hi != null ? `${r.lo}–${r.hi}` : r.hi != null ? `≤${r.hi}` : r.lo != null ? `≥${r.lo}` : "";
+const measText = (it, s) => (it.measures || []).map(m => { const r = measure(m, (s.vals || {})[m.key] || {});
+  return r.x == null ? null : `${m.label} ${r.x}${unitLabel(r.unit) ? " " + unitLabel(r.unit) : ""}${refText(r) ? ` (ref ${refText(r)})` : ""}`; }).filter(Boolean);
+function isoAge(txt) {
+  if (!txt) return null; const t = String(txt).toLowerCase().replace(",", ".");
+  const g = re => { const m = t.match(re); return m ? parseFloat(m[1]) : 0; };
+  const y = g(/(\d+(?:\.\d+)?)\s*(?:y|yr|yrs|years?|a|ans?)\b/), mo = g(/(\d+(?:\.\d+)?)\s*(?:m|mo|months?|mois)\b/),
+        w = g(/(\d+(?:\.\d+)?)\s*(?:w|wk|weeks?|sem|semaines?)\b/), d = g(/(\d+(?:\.\d+)?)\s*(?:d|days?|j|jours?)\b/);
+  if (!(y || mo || w || d)) return null;
+  const yy = Math.floor(y), mm = Math.round(mo + (y - yy) * 12);
+  return "P" + (yy ? `${yy}Y` : "") + (mm ? `${mm}M` : "") + (w ? `${Math.round(w)}W` : "") + (d ? `${Math.round(d)}D` : "");
+}
 const TERM = {}; ITEMS.forEach(i => [...i.excludes, ...i.subitems].forEach(t => TERM[t.id] = t));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -194,8 +240,9 @@ function renderItems() {
         <a href="https://hpo.jax.org/browse/term/${t.id}" target="_blank" rel="noopener">${t.id}</a></span>
         <span class="tri" data-item="${it.id}" data-term="${t.id}">
         <button data-v="present" class="${s.terms[t.id] === "present" ? "on" : ""}">${T("present")}</button>
-        <button data-v="absent" class="${s.terms[t.id] === "absent" ? "on" : ""}">${T("absent")}</button></span></li>`).join("")}
+        <button data-v="absent" class="${s.terms[t.id] === "absent" ? "on" : ""}">${T("absent")}</button></span>${(s.auto || {})[t.id] ? `<span class="auto">${T("auto")}</span>` : ""}</li>`).join("")}
         </ul>${extra(it, s)}</div>`;
+    if ((s.status === "normal" || s.status === "abnormal") && (it.measures || []).length) detail += measTable(it, s);
     const cav = L(it, "caveats");
     return `<article class="item ${s.status || ""}" id="item-${it.id}">
       <div class="head"><span class="num">${i + 1}</span><div><h3>${esc(L(it, "item"))}</h3>
@@ -207,6 +254,18 @@ function renderItems() {
   }).join("");
 }
 
+function measTable(it, s) {
+  return `<div class="detail meas" data-item="${it.id}"><div class="small">${T("values")}</div><table>
+    <tr><th></th><th>${T("value")}</th><th>${T("unit")}</th><th>${T("refLo")}</th><th>${T("refHi")}</th><th></th></tr>
+    ${it.measures.map(m => { const v = (s.vals || {})[m.key] || {}, r = measure(m, v);
+      return `<tr data-m="${m.key}"><td>${esc(L(m, "label"))}</td>
+        <td><input type="text" inputmode="decimal" data-mf="v" value="${esc(v.v)}"></td>
+        <td>${m.units.length > 1 ? `<select data-mf="u">${m.units.map((u, i) => `<option value="${esc(u)}" ${i === r.ui ? "selected" : ""}>${esc(unitLabel(u))}</option>`).join("")}</select>` : esc(unitLabel(m.units[0]))}</td>
+        <td><input type="text" inputmode="decimal" data-mf="lo" value="${esc(v.lo)}"></td>
+        <td><input type="text" inputmode="decimal" data-mf="hi" value="${esc(v.hi)}"></td>
+        <td class="flag ${r.flag || ""}">${r.flag ? T("f_" + r.flag) : ""}</td></tr>`; }).join("")}</table></div>`;
+}
+
 function extra(it, s) {
   return `<div class="extra" data-item="${it.id}"><input type="text" data-f="age" placeholder="${esc(T("ageExam"))}" value="${esc(s.age)}">
     <label><input type="checkbox" data-f="illness" ${s.illness ? "checked" : ""}> ${T("illness")}</label>
@@ -214,10 +273,17 @@ function extra(it, s) {
 }
 
 function collect() {
-  const present = new Map(), absent = new Map(), absentFrom = new Map(), warnings = [];
+  const present = new Map(), absent = new Map(), absentFrom = new Map(), warnings = [], measurements = [];
   for (const it of ITEMS) {
     const s = state.items[it.id]; if (!s || !s.status || s.status === "nd") continue;
-    const note = [it.id, s.age && `age ${s.age}`, s.illness && "during intercurrent illness", s.note].filter(Boolean).join("; ");
+    const note = [it.id, ...measText(it, s), s.age && `age ${s.age}`, s.illness && "during intercurrent illness", s.note].filter(Boolean).join("; ");
+    for (const m of it.measures || []) {
+      const r = measure(m, (s.vals || {})[m.key] || {}); if (r.x == null) continue;
+      measurements.push({item: it.id, key: m.key, analyte: m.label, loinc: r.loinc || null, loinc_label: m.loinc_label,
+        value: r.x, unit: r.unit, ref_low: r.lo, ref_high: r.hi, flag: r.flag, hpo: m.hpo || null, age: s.age || null,
+        during_illness: !!s.illness});
+      if (s.status === "normal" && r.present) warnings.push(T("normalOut")(L(it, "item"), L(m, "label")));
+    }
     if (s.status === "normal") it.excludes.forEach(t => { absent.set(t.id, note); absentFrom.set(t.id, it); });
     if (s.status === "abnormal") {
       const chosen = Object.entries(s.terms).filter(([, v]) => v);
@@ -240,7 +306,7 @@ function collect() {
     }
     warnings.push(T("pushed")(L(TERM[a], "label"), child === a ? T("itself") : T("isRec")(L(TERM[child], "label")), moved));
   }
-  return {present, absent, warnings};
+  return {present, absent, warnings, measurements};
 }
 
 function renderSide() {
@@ -284,13 +350,20 @@ function pytheas() {
   const {present, absent} = collect(), code = t => t.slice(3);
   return {id: state.patient.id, gene: state.patient.gene ? [state.patient.gene] : [], age_at_record: state.patient.age,
     source: state.patient.source, symptoms: [...present].map(([t, n]) => [code(t), n, null]),
-    absentsymptoms: [...absent].map(([t, n]) => [code(t), n, null]), checklist: checklistBlock()};
+    absentsymptoms: [...absent].map(([t, n]) => [code(t), n, null]), measurements: collect().measurements, checklist: checklistBlock()};
 }
 
 function phenopacket() {
-  const {present, absent} = collect(), f = (t, n, ex) => ({type: {id: t, label: TERM[t].label}, ...(ex ? {excluded: true} : {}), description: n});
+  const {present, absent, measurements} = collect(), f = (t, n, ex) => ({type: {id: t, label: TERM[t].label}, ...(ex ? {excluded: true} : {}), description: n});
   return {id: `${state.patient.id || "patient"}-checklist`, subject: {id: state.patient.id || "patient"},
     phenotypicFeatures: [...[...present].map(([t, n]) => f(t, n, false)), ...[...absent].map(([t, n]) => f(t, n, true))],
+    measurements: measurements.filter(m => m.loinc).map(m => { const u = {id: `UCUM:${m.unit}`, label: unitLabel(m.unit) || m.unit}, age = isoAge(m.age);
+      return {description: [m.analyte, m.flag, m.ref_low != null && m.ref_high == null ? `ref >= ${m.ref_low}` : null,
+          m.ref_high != null && m.ref_low == null ? `ref <= ${m.ref_high}` : null, m.age && `age ${m.age}`,
+          m.during_illness && "during intercurrent illness"].filter(Boolean).join("; "),
+        assay: {id: `LOINC:${m.loinc}`, label: m.loinc_label},
+        value: {quantity: {unit: u, value: m.value, ...(m.ref_low != null && m.ref_high != null ? {referenceRange: {unit: u, low: m.ref_low, high: m.ref_high}} : {})}},
+        ...(age ? {timeObservation: {age: {iso8601duration: age}}} : {})}; }),
     metaData: {created: new Date().toISOString(), createdBy: DATA.title, phenopacketSchemaVersion: "2.0",
       resources: [{id: "hp", name: "human phenotype ontology", url: "http://purl.obolibrary.org/obo/hp.owl",
         version: DATA.hpo_version, namespacePrefix: "HP", iriPrefix: "http://purl.obolibrary.org/obo/HP_"}]},
@@ -312,9 +385,14 @@ $("#items").addEventListener("click", e => {
   const choice = b.closest(".choice"), tri = b.closest(".tri");
   if (choice) { const s = st(choice.dataset.item); s.status = s.status === b.dataset.v ? null : b.dataset.v; render();
     document.getElementById("item-" + choice.dataset.item)?.scrollIntoView({block: "nearest"}); }
-  if (tri) { const s = st(tri.dataset.item); s.terms[tri.dataset.term] = s.terms[tri.dataset.term] === b.dataset.v ? null : b.dataset.v; render(); }
+  if (tri) { const s = st(tri.dataset.item); s.terms[tri.dataset.term] = s.terms[tri.dataset.term] === b.dataset.v ? null : b.dataset.v;
+    if (s.auto) delete s.auto[tri.dataset.term]; render(); }
 });
 $("#items").addEventListener("change", e => {
+  const row = e.target.closest("tr[data-m]");
+  if (row) { const it = BYID[row.closest(".meas").dataset.item], s = st(it.id); s.vals = s.vals || {};
+    (s.vals[row.dataset.m] = s.vals[row.dataset.m] || {})[e.target.dataset.mf] = e.target.value;
+    autoTerms(it, s); render(); return; }
   const box = e.target.closest(".extra"); if (!box) return;
   const s = st(box.dataset.item), f = e.target.dataset.f;
   s[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; renderSide(); save();

@@ -1,0 +1,25 @@
+item_id	key	analyte	analyte_fr	units	loinc	loinc_label	direction	hpo
+liver_tests	alt	ALT	ALAT	U/L	1742-6	Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma	high	HP:0031964
+liver_tests	ast	AST	ASAT	U/L	1920-8	Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma	high	HP:0031956
+liver_tests	ggt	GGT	GGT	U/L	2324-2	Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma	high	HP:0030948
+liver_tests	tbil	Total bilirubin	Bilirubine totale	umol/L,mg/dL	14631-6,1975-2	Bilirubin.total in Serum or Plasma	high	HP:0002904
+liver_tests	cbil	Conjugated bilirubin	Bilirubine conjuguée	umol/L,mg/dL	14629-0,1968-7	Bilirubin.direct in Serum or Plasma	high	HP:0002908
+liver_function	alb	Albumin	Albumine	g/L,g/dL	1751-7	Albumin [Mass/volume] in Serum or Plasma	low	HP:0003073
+liver_function	pt	Prothrombin time	Taux de prothrombine	%,{INR},s	5894-1,6301-6,5902-2	Prothrombin time (PT)	low,high,high	HP:0008151
+metabolic	glu	Glucose	Glycémie	mmol/L,mg/dL	15074-8,2345-7	Glucose in Serum or Plasma	low	HP:0001943
+metabolic	lac	Lactate	Lactates	mmol/L	2524-7	Lactate [Moles/volume] in Serum or Plasma	high	HP:0002151
+metabolic	nh3	Ammonia	Ammoniémie	umol/L	16362-6	Ammonia [Moles/volume] in Plasma	high	HP:0001987
+metabolic	hco3	Bicarbonate	Bicarbonates	mmol/L	1963-8	Bicarbonate [Moles/volume] in Serum or Plasma	low	HP:0001942
+metabolic	ph	pH	pH	[pH]	11558-4	pH of Blood	none	
+cbc	hb	Haemoglobin	Hémoglobine	g/dL,g/L	718-7	Hemoglobin [Mass/volume] in Blood	low	HP:0001903
+cbc	plt	Platelets	Plaquettes	10*9/L	777-3	Platelets [#/volume] in Blood by Automated count	low	HP:0001873
+cbc	wbc	Leukocytes	Leucocytes	10*9/L	6690-2	Leukocytes [#/volume] in Blood by Automated count	both	HP:0011893
+cbc	neu	Neutrophils	Polynucléaires neutrophiles	10*9/L	751-8	Neutrophils [#/volume] in Blood by Automated count	low	HP:0001875
+cbc	lym	Lymphocytes	Lymphocytes	10*9/L	731-0	Lymphocytes [#/volume] in Blood by Automated count	low	HP:0001888
+immune	igg	IgG	IgG	g/L	2465-3	IgG [Mass/volume] in Serum	low	HP:0004313
+thyroid	tsh	TSH	TSH	mU/L	3016-3	Thyrotropin [Units/volume] in Serum or Plasma	none	
+thyroid	ft4	Free T4	T4 libre	pmol/L,ng/dL	14920-3,3024-7	Thyroxine (T4) free in Serum or Plasma	low	HP:0000821
+kidney	crea	Creatinine	Créatinine	umol/L,mg/dL	14682-9,2160-0	Creatinine in Serum or Plasma	high	HP:0003259
+kidney	upcr	Urine protein/creatinine ratio	Rapport protéinurie/créatininurie	mg/mmol,mg/mg	,2890-2	Protein/Creatinine in Urine	high	HP:0000093
+pancreas	lip	Lipase	Lipase	U/L	3040-3	Lipase [Enzymatic activity/volume] in Serum or Plasma	none	
+pancreas	fel	Faecal elastase	Élastase fécale	ug/g	25907-7	Elastase.pancreatic [Mass/mass] in Stool	low	HP:0001738

@@ -9,7 +9,8 @@ HPO_VERSION=${HPO_VERSION:-unknown}
 cd "$(dirname "$0")"
 OUT=${OUT:-$([ -d docs ] && echo docs/index.html || echo index.html)}
 FR=(); [ -f data/hp-fr.babelon.tsv ] && FR=(--labels-fr data/hp-fr.babelon.tsv)
+MS=(); [ -f data/aars_checklist_measurements.tsv ] && MS=(--measurements data/aars_checklist_measurements.tsv)
 python3.14 scripts/aars_checklist_score.py --items data/aars_checklist_items.tsv --patients ${F}_patients.csv \
     --db $A/261013_pytheasDB.json --hpo-trees $A/hp_trees.json --out data/aars_checklist_scores.tsv
 python3.14 scripts/build_checklist_page.py --items data/aars_checklist_items.tsv --scores data/aars_checklist_scores.tsv \
-    --hpo-trees $A/hp_trees.json --template site/checklist_template.html --out "$OUT" --hpo-version "$HPO_VERSION" "${FR[@]}"
+    --hpo-trees $A/hp_trees.json --template site/checklist_template.html --out "$OUT" --hpo-version "$HPO_VERSION" "${FR[@]}" "${MS[@]}"
