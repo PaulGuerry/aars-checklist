@@ -25,6 +25,14 @@ An absent term with a present descendant (true-path rule) is replaced by the ite
 terms that do not lead to the present finding, with a warning (for example, a normal brain MRI in a
 patient with microcephaly).
 
+## Languages
+English and French, with a toggle in the upper right (the choice is remembered; by default the page
+follows the browser's language). Item texts in French are in the `item_fr`, `section_fr` and
+`caveats_fr` columns of the item table. French HPO labels come from the HPO French language profile
+(Babelon TSV, from the obophenotype/hpo-translations repository): save it as
+`data/hp-fr.babelon.tsv` before running `build.sh`; terms without a French label keep the English
+one. Exported records always use the English HPO labels.
+
 ## Privacy
 The page runs entirely in the browser; nothing is sent to a server. A draft is kept in the browser's
 local storage until *New patient*. The page itself contains only aggregate counts per group.

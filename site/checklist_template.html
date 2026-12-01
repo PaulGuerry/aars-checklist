@@ -10,10 +10,15 @@
   * { box-sizing: border-box; }
   body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
   header, main, footer { max-width:1180px; margin:0 auto; padding:0 20px; }
-  header { padding-top:28px; }
-  h1 { font-size:1.45rem; margin:0 0 6px; font-weight:650; }
+  header { padding-top:22px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+  h1 { font-size:1.45rem; margin:6px 0 6px; font-weight:650; }
+  .lang { display:flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; flex:none; }
+  .lang button { border:0; border-radius:0; padding:5px 11px; font-size:.8rem; font-weight:600; color:var(--muted); background:#fff; }
+  .lang button + button { border-left:1px solid var(--line); }
+  .lang button.on { background:var(--accent); color:#fff; }
   .lede { color:var(--muted); margin:0 0 18px; max-width:860px; }
-  .patient { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 14px; align-items:end;
+  .patient { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 14px; align-items:end;
              background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
   label { font-size:.8rem; color:var(--muted); display:block; }
   input[type=text], select { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
@@ -62,55 +67,102 @@
 </head>
 <body>
 <header>
-  <h1>__TITLE__</h1>
-  <p class="lede">For each item, record what the patient's file shows: <b>abnormal</b>, <b>normal</b> or <b>not documented</b>.
-    Items are ordered so that the first ones tell the phenotypic groups apart best. A documented normal result records the
-    listed findings as absent; an abnormal one opens the specific findings. Nothing entered here leaves your browser.</p>
+  <div class="top">
+    <h1 id="title">__TITLE__</h1>
+    <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="fr">FR</button></div>
+  </div>
+  <p class="lede" data-i18n="lede"></p>
 </header>
 <main>
   <section class="patient">
-    <div><label for="pid">Patient identifier (pseudonymised)</label><input type="text" id="pid"></div>
-    <div><label for="gene">Gene</label><select id="gene"></select></div>
-    <div><label for="age">Age at last record</label><input type="text" id="age" placeholder="e.g. 4 y 2 m"></div>
-    <div><label for="src">Record source / reviewer</label><input type="text" id="src"></div>
-    <div><label for="order">Order of items</label>
-      <select id="order"><option value="rank">Telling groups apart</option>
-        <option value="completeness">Most informative findings</option><option value="section">Organ system</option></select></div>
+    <div><label for="pid" data-i18n="pid"></label><input type="text" id="pid"></div>
+    <div><label for="gene" data-i18n="gene"></label><select id="gene"></select></div>
+    <div><label for="age" data-i18n="age"></label><input type="text" id="age" data-i18n-ph="agePh"></div>
+    <div><label for="src" data-i18n="src"></label><input type="text" id="src"></div>
+    <div><label for="order" data-i18n="order"></label>
+      <select id="order"><option value="rank" data-i18n="oRank"></option>
+        <option value="completeness" data-i18n="oCompl"></option><option value="section" data-i18n="oSection"></option></select></div>
     <div class="actions">
-      <button id="new">New patient</button>
-      <button id="open">Open saved file…</button><input type="file" id="file" accept=".json,application/json" hidden>
+      <button id="new" data-i18n="new"></button>
+      <button id="open" data-i18n="open"></button><input type="file" id="file" accept=".json,application/json" hidden>
       <span class="spacer"></span>
-      <button class="primary" id="savePy">Download PytheasDB record</button>
-      <button id="savePp">Download Phenopacket</button>
+      <button class="primary" id="savePy" data-i18n="savePy"></button>
+      <button id="savePp" data-i18n="savePp"></button>
     </div>
   </section>
   <div class="layout">
     <div id="items"></div>
     <aside>
-      <h2>Group estimate</h2>
+      <h2 data-i18n="estimate"></h2>
       <div class="post" id="post"></div>
       <p class="small" id="progress"></p>
-      <p class="small">Bars on each item: share of the published patients of each group with an abnormal finding.</p>
-      <p class="small">Naive Bayes on the frequencies of abnormal findings in published patients; indicative only,
-        not a diagnostic tool. Items marked not documented do not count.</p>
+      <p class="small" data-i18n="barsKey"></p>
+      <p class="small" data-i18n="bayes"></p>
       <div id="warnings"></div>
     </aside>
   </div>
 </main>
 <footer>
-  <h2>How the order was set</h2>
+  <h2 data-i18n="howTitle"></h2>
   <p id="method"></p>
-  <h2>Data and privacy</h2>
-  <p>The page runs entirely in your browser: nothing is sent to any server. A draft of the current patient is kept in this
-    browser's local storage until <i>New patient</i>. Use pseudonymised identifiers. Downloaded records list present findings
-    as <code>symptoms</code> and absent ones as <code>absentsymptoms</code> (PytheasDB), or as phenotypic features with
-    <code>excluded</code> set (GA4GH Phenopacket v2); the checklist state is included so that a record can be reopened.</p>
+  <h2 data-i18n="privTitle"></h2>
+  <p data-i18n="privacy"></p>
 </footer>
 <script>
 const DATA = /*__DATA__*/null;
 const KEY = "aars-checklist-v1";
-const G = DATA.groups, ITEMS = DATA.items, BYID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-const LABEL = {}; ITEMS.forEach(i => [...i.excludes, ...i.subitems].forEach(t => LABEL[t.id] = t.label));
+const I18N = {
+  en: {
+    lede: "For each item, record what the patient's file shows: <b>abnormal</b>, <b>normal</b> or <b>not documented</b>. Items are ordered so that the first ones tell the phenotypic groups apart best. A documented normal result records the listed findings as absent; an abnormal one opens the specific findings. Nothing entered here leaves your browser.",
+    pid: "Patient identifier (pseudonymised)", gene: "Gene", age: "Age at last record", agePh: "e.g. 4 y 2 m",
+    src: "Record source / reviewer", order: "Order of items", oRank: "Telling groups apart",
+    oCompl: "Most informative findings", oSection: "Organ system", new: "New patient", open: "Open saved file…",
+    savePy: "Download PytheasDB record", savePp: "Download Phenopacket", estimate: "Group estimate",
+    barsKey: "Bars on each item: share of the published patients of each group with an abnormal finding.",
+    bayes: "Naive Bayes on the frequencies of abnormal findings in published patients; indicative only, not a diagnostic tool. Items marked not documented do not count.",
+    howTitle: "How the order was set", privTitle: "Data and privacy",
+    privacy: "The page runs entirely in your browser: nothing is sent to any server. A draft of the current patient is kept in this browser's local storage until <i>New patient</i>. Use pseudonymised identifiers. Downloaded records list present findings as <code>symptoms</code> and absent ones as <code>absentsymptoms</code> (PytheasDB), or as phenotypic features with <code>excluded</code> set (GA4GH Phenopacket v2), with English HPO labels; the checklist state is included so that a record can be reopened.",
+    abnormal: "Abnormal", normal: "Normal", nd: "Not documented", present: "present", absent: "absent",
+    stated: p => `stated in ${p}% of published patients`, recAbsent: "Recorded as absent:",
+    moreSpecific: "(and all more specific terms)", findings: "Findings:", ageExam: "age at exam",
+    illness: "during intercurrent illness", note: "note", other: "other",
+    progress: (u, a, n, d, r) => `${u} item(s) used. Abnormal ${a}, normal ${n}, not documented ${d}, unanswered ${r}.`,
+    noFinding: it => `“${it}” is abnormal but no finding is marked present.`,
+    pushed: (a, c, moved) => `${a} cannot be recorded absent, because ${c} recorded present; ` +
+      (moved.length ? `its more specific terms are recorded absent instead (${moved.join(", ")}).` : "the absence was dropped."),
+    itself: "it is also", isRec: c => `${c} is`, clear: "Clear the current patient?",
+    cannotOpen: "Could not open the file: ", noState: "no checklist state in this file",
+    method: (g, total, list) => `Items are ordered by how much each one adds, given the items above it, to telling apart the ${g} phenotypic groups found in ${total} published patients (${list}), measured as conditional mutual information with a small-sample correction. Bars show the share of published patients of each group with an abnormal finding for the item; findings not mentioned in a publication count as not abnormal, so these shares are lower bounds. "Most informative findings" orders items by the total uncertainty of the findings they settle, whatever the group. Built ${DATA.built}; HPO version ${DATA.hpo_version}.`
+  },
+  fr: {
+    lede: "Pour chaque item, indiquer ce que montre le dossier du patient : <b>anormal</b>, <b>normal</b> ou <b>non documenté</b>. Les items sont ordonnés de façon que les premiers distinguent le mieux les groupes phénotypiques. Un résultat normal documenté enregistre les signes listés comme absents ; un résultat anormal ouvre la liste des signes. Rien de ce qui est saisi ici ne quitte votre navigateur.",
+    pid: "Identifiant du patient (pseudonymisé)", gene: "Gène", age: "Âge au dernier élément du dossier", agePh: "ex. 4 a 2 m",
+    src: "Source du dossier / relecteur", order: "Ordre des items", oRank: "Distinction des groupes",
+    oCompl: "Signes les plus informatifs", oSection: "Appareil", new: "Nouveau patient", open: "Ouvrir un fichier enregistré…",
+    savePy: "Télécharger la fiche PytheasDB", savePp: "Télécharger le Phenopacket", estimate: "Estimation du groupe",
+    barsKey: "Barres de chaque item : proportion des patients publiés de chaque groupe présentant une anomalie.",
+    bayes: "Bayes naïf sur les fréquences des anomalies chez les patients publiés ; à titre indicatif, ce n'est pas un outil diagnostique. Les items non documentés ne sont pas pris en compte.",
+    howTitle: "Ordre des items", privTitle: "Données et confidentialité",
+    privacy: "La page fonctionne entièrement dans votre navigateur : rien n'est envoyé à un serveur. Un brouillon du patient en cours est conservé dans le stockage local de ce navigateur jusqu'à <i>Nouveau patient</i>. Utiliser des identifiants pseudonymisés. Les fiches téléchargées listent les signes présents dans <code>symptoms</code> et les signes absents dans <code>absentsymptoms</code> (PytheasDB), ou comme signes phénotypiques avec <code>excluded</code> (GA4GH Phenopacket v2), avec les libellés HPO anglais ; l'état de la grille y est inclus pour pouvoir rouvrir une fiche.",
+    abnormal: "Anormal", normal: "Normal", nd: "Non documenté", present: "présent", absent: "absent",
+    stated: p => `renseigné chez ${p} % des patients publiés`, recAbsent: "Enregistré comme absent :",
+    moreSpecific: "(ainsi que tous les termes plus spécifiques)", findings: "Signes :", ageExam: "âge à l'examen",
+    illness: "pendant une maladie intercurrente", note: "remarque", other: "autre",
+    progress: (u, a, n, d, r) => `${u} item(s) pris en compte. Anormal ${a}, normal ${n}, non documenté ${d}, sans réponse ${r}.`,
+    noFinding: it => `« ${it} » est anormal, mais aucun signe n'est marqué présent.`,
+    pushed: (a, c, moved) => `Le terme « ${a} » ne peut pas être enregistré comme absent, car ${c} enregistré comme présent ; ` +
+      (moved.length ? `ses termes plus spécifiques sont enregistrés comme absents à la place (${moved.join(", ")}).` : "l'absence a été supprimée."),
+    itself: "ce terme est aussi", isRec: c => `le terme « ${c} » est`, clear: "Effacer le patient en cours ?",
+    cannotOpen: "Impossible d'ouvrir le fichier : ", noState: "ce fichier ne contient pas d'état de grille",
+    method: (g, total, list) => `Les items sont ordonnés selon l'information que chacun apporte, compte tenu des items qui le précèdent, pour distinguer les ${g} groupes phénotypiques identifiés chez ${total} patients publiés (${list}) ; elle est mesurée par l'information mutuelle conditionnelle, avec une correction pour petits effectifs. Les barres indiquent la proportion des patients publiés de chaque groupe présentant une anomalie pour l'item ; un signe non mentionné dans une publication est compté comme non anormal, de sorte que ces proportions sont des minima. L'ordre « Signes les plus informatifs » classe les items selon l'incertitude totale des signes qu'ils renseignent, indépendamment du groupe. Version du ${DATA.built} ; version HPO ${DATA.hpo_version}.`
+  }
+};
+let lang = (() => { try { return localStorage.getItem(KEY + "-lang"); } catch (e) { return null; } })()
+  || ((navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en");
+const T = k => I18N[lang][k] ?? I18N.en[k];
+const L = (o, f) => (lang === "fr" && o[f + "_fr"] != null && o[f + "_fr"] !== "") ? o[f + "_fr"] : o[f];
+const G = DATA.groups, ITEMS = DATA.items;
+const TERM = {}; ITEMS.forEach(i => [...i.excludes, ...i.subitems].forEach(t => TERM[t.id] = t));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const blank = () => ({patient: {id: "", gene: "", age: "", source: ""}, order: "rank", items: {}});
@@ -123,7 +175,7 @@ const itemTerms = it => { const seen = new Set(); return [...it.excludes, ...it.
 function sorted() {
   const o = state.order || "rank";
   return [...ITEMS].sort((a, b) => o === "completeness" ? b.completeness - a.completeness :
-    o === "section" ? a.section.localeCompare(b.section) || a.rank - b.rank : a.rank - b.rank);
+    o === "section" ? L(a, "section").localeCompare(L(b, "section"), lang) || a.rank - b.rank : a.rank - b.rank);
 }
 
 function renderItems() {
@@ -131,33 +183,34 @@ function renderItems() {
   $("#items").innerHTML = sorted().map((it, i) => {
     const s = st(it.id), terms = itemTerms(it);
     const freq = G.map(g => { const c = it.groups[g.name], p = pct(c.k, c.n);
-      return `<div title="${esc(g.name)}: ${c.k} of ${c.n} published patients">${esc(g.name)} ${p}%
+      return `<div title="${esc(L(g, "name"))}: ${c.k}/${c.n}">${esc(L(g, "name"))} ${p}${lang === "fr" ? " " : ""}%
         <div class="bar"><span style="width:${p}%;background:${g.colour}"></span></div></div>`; }).join("");
     let detail = "";
     if (s.status === "normal")
-      detail = `<div class="detail">Recorded as absent: ${it.excludes.map(t => esc(t.label)).join("; ")}
-        <span class="small">(and all more specific terms)</span>${extra(it, s)}</div>`;
+      detail = `<div class="detail">${T("recAbsent")} ${it.excludes.map(t => esc(L(t, "label"))).join("; ")}
+        <span class="small">${T("moreSpecific")}</span>${extra(it, s)}</div>`;
     if (s.status === "abnormal")
-      detail = `<div class="detail">Findings:<ul class="terms">${terms.map(t => `<li><span class="t">${esc(t.label)}
+      detail = `<div class="detail">${T("findings")}<ul class="terms">${terms.map(t => `<li><span class="t">${esc(L(t, "label"))}
         <a href="https://hpo.jax.org/browse/term/${t.id}" target="_blank" rel="noopener">${t.id}</a></span>
         <span class="tri" data-item="${it.id}" data-term="${t.id}">
-        <button data-v="present" class="${s.terms[t.id] === "present" ? "on" : ""}">present</button>
-        <button data-v="absent" class="${s.terms[t.id] === "absent" ? "on" : ""}">absent</button></span></li>`).join("")}
+        <button data-v="present" class="${s.terms[t.id] === "present" ? "on" : ""}">${T("present")}</button>
+        <button data-v="absent" class="${s.terms[t.id] === "absent" ? "on" : ""}">${T("absent")}</button></span></li>`).join("")}
         </ul>${extra(it, s)}</div>`;
+    const cav = L(it, "caveats");
     return `<article class="item ${s.status || ""}" id="item-${it.id}">
-      <div class="head"><span class="num">${i + 1}</span><div><h3>${esc(it.item)}</h3>
-      <div class="meta"><span class="tag">${esc(it.section)}</span>stated in ${pct(it.documented, 1)}% of published patients</div></div></div>
+      <div class="head"><span class="num">${i + 1}</span><div><h3>${esc(L(it, "item"))}</h3>
+      <div class="meta"><span class="tag">${esc(L(it, "section"))}</span>${T("stated")(pct(it.documented, 1))}</div></div></div>
       <div class="freq">${freq}</div>
-      <div class="choice" data-item="${it.id}">${[["abnormal", "Abnormal"], ["normal", "Normal"], ["nd", "Not documented"]]
-        .map(([v, l]) => `<button data-v="${v}" class="${s.status === v ? "on" : ""}">${l}</button>`).join("")}</div>
-      ${detail}${it.caveats ? `<p class="caveat">${esc(it.caveats)}</p>` : ""}</article>`;
+      <div class="choice" data-item="${it.id}">${["abnormal", "normal", "nd"]
+        .map(v => `<button data-v="${v}" class="${s.status === v ? "on" : ""}">${T(v)}</button>`).join("")}</div>
+      ${detail}${cav ? `<p class="caveat">${esc(cav)}</p>` : ""}</article>`;
   }).join("");
 }
 
 function extra(it, s) {
-  return `<div class="extra" data-item="${it.id}"><input type="text" data-f="age" placeholder="age at exam" value="${esc(s.age)}">
-    <label><input type="checkbox" data-f="illness" ${s.illness ? "checked" : ""}> during intercurrent illness</label>
-    <input type="text" data-f="note" placeholder="note" value="${esc(s.note)}"></div>`;
+  return `<div class="extra" data-item="${it.id}"><input type="text" data-f="age" placeholder="${esc(T("ageExam"))}" value="${esc(s.age)}">
+    <label><input type="checkbox" data-f="illness" ${s.illness ? "checked" : ""}> ${T("illness")}</label>
+    <input type="text" data-f="note" placeholder="${esc(T("note"))}" value="${esc(s.note)}"></div>`;
 }
 
 function collect() {
@@ -168,7 +221,7 @@ function collect() {
     if (s.status === "normal") it.excludes.forEach(t => { absent.set(t.id, note); absentFrom.set(t.id, it); });
     if (s.status === "abnormal") {
       const chosen = Object.entries(s.terms).filter(([, v]) => v);
-      if (!chosen.some(([, v]) => v === "present")) warnings.push(`“${it.item}” is abnormal but no finding is marked present.`);
+      if (!chosen.some(([, v]) => v === "present")) warnings.push(T("noFinding")(L(it, "item")));
       chosen.forEach(([t, v]) => (v === "present" ? present : absent).set(t, note));
     }
   }
@@ -183,10 +236,9 @@ function collect() {
     for (const t of it ? it.subitems : []) {
       if (t.id === a || !(DATA.ancestors[t.id] || []).includes(a)) continue;
       if ([...present.keys()].some(p => leadsTo(p, t.id)) || absent.has(t.id)) continue;
-      absent.set(t.id, note); moved.push(t.label);
+      absent.set(t.id, note); moved.push(L(t, "label"));
     }
-    warnings.push(`${LABEL[a]} cannot be recorded absent, because ${child === a ? "it is also" : LABEL[child] + " is"} recorded present; ` +
-      (moved.length ? `its more specific terms are recorded absent instead (${moved.join(", ")}).` : "the absence was dropped."));
+    warnings.push(T("pushed")(L(TERM[a], "label"), child === a ? T("itself") : T("isRec")(L(TERM[child], "label")), moved));
   }
   return {present, absent, warnings};
 }
@@ -196,11 +248,26 @@ function renderSide() {
   for (const it of ITEMS) { const s = state.items[it.id]; if (!s || !["abnormal", "normal"].includes(s.status)) continue; used++;
     G.forEach((g, i) => { const c = it.groups[g.name], p = (c.k + 1) / (c.n + 2); lp[i] += Math.log(s.status === "abnormal" ? p : 1 - p); }); }
   const m = Math.max(...lp), w = lp.map(x => Math.exp(x - m)), z = w.reduce((x, y) => x + y, 0);
-  $("#post").innerHTML = G.map((g, i) => `<div class="row">${esc(g.name)} <b>${Math.round(100 * w[i] / z)}%</b>
+  $("#post").innerHTML = G.map((g, i) => `<div class="row">${esc(L(g, "name"))} <b>${Math.round(100 * w[i] / z)}${lang === "fr" ? " " : ""}%</b>
     <div class="bar"><span style="width:${100 * w[i] / z}%;background:${g.colour}"></span></div></div>`).join("");
   const n = s => ITEMS.filter(it => state.items[it.id]?.status === s).length;
-  $("#progress").textContent = `${used} item(s) used. Abnormal ${n("abnormal")}, normal ${n("normal")}, not documented ${n("nd")}, unanswered ${ITEMS.length - n("abnormal") - n("normal") - n("nd")}.`;
+  $("#progress").textContent = T("progress")(used, n("abnormal"), n("normal"), n("nd"), ITEMS.length - n("abnormal") - n("normal") - n("nd"));
   $("#warnings").innerHTML = collect().warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("");
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  const title = lang === "fr" ? (DATA.title_fr || DATA.title) : DATA.title;
+  document.title = title; $("#title").textContent = title;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.innerHTML = T(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T(el.dataset.i18nPh));
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+  const gv = $("#gene").value || state.patient.gene || "";
+  $("#gene").innerHTML = `<option value=""></option>` + DATA.genes.map(g => `<option>${g}</option>`).join("") +
+    `<option value="other">${T("other")}</option>`;
+  $("#gene").value = gv;
+  const total = G.reduce((x, g) => x + g.n, 0);
+  $("#method").textContent = T("method")(G.length, total, G.map(g => `${L(g, "name")}, ${g.n}`).join("; "));
 }
 
 function render() { renderItems(); renderSide(); save(); }
@@ -221,7 +288,7 @@ function pytheas() {
 }
 
 function phenopacket() {
-  const {present, absent} = collect(), f = (t, n, ex) => ({type: {id: t, label: LABEL[t]}, ...(ex ? {excluded: true} : {}), description: n});
+  const {present, absent} = collect(), f = (t, n, ex) => ({type: {id: t, label: TERM[t].label}, ...(ex ? {excluded: true} : {}), description: n});
   return {id: `${state.patient.id || "patient"}-checklist`, subject: {id: state.patient.id || "patient"},
     phenotypicFeatures: [...[...present].map(([t, n]) => f(t, n, false)), ...[...absent].map(([t, n]) => f(t, n, true))],
     metaData: {created: new Date().toISOString(), createdBy: DATA.title, phenopacketSchemaVersion: "2.0",
@@ -230,15 +297,16 @@ function phenopacket() {
     extensions: [{name: "checklist", value: JSON.stringify(checklistBlock())}]};
 }
 
-function bindPatient() {
-  $("#gene").innerHTML = `<option value=""></option>` + DATA.genes.map(g => `<option>${g}</option>`).join("") + `<option>other</option>`;
-  const f = {pid: "id", gene: "gene", age: "age", src: "source"};
-  for (const [el, k] of Object.entries(f)) { $("#" + el).value = state.patient[k] || "";
-    $("#" + el).addEventListener("input", e => { state.patient[k] = e.target.value; save(); }); }
-  $("#order").value = state.order || "rank";
-  $("#order").addEventListener("change", e => { state.order = e.target.value; render(); });
-}
+function bindValues() { $("#pid").value = state.patient.id || ""; $("#gene").value = state.patient.gene || "";
+  $("#age").value = state.patient.age || ""; $("#src").value = state.patient.source || ""; $("#order").value = state.order || "rank"; }
 
+const fields = {pid: "id", gene: "gene", age: "age", src: "source"};
+for (const [el, k] of Object.entries(fields))
+  $("#" + el).addEventListener("input", e => { state.patient[k] = e.target.value; save(); });
+$("#order").addEventListener("change", e => { state.order = e.target.value; render(); });
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang; try { localStorage.setItem(KEY + "-lang", lang); } catch (e) {}
+  applyLang(); render(); }));
 $("#items").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const choice = b.closest(".choice"), tri = b.closest(".tri");
@@ -251,30 +319,21 @@ $("#items").addEventListener("change", e => {
   const s = st(box.dataset.item), f = e.target.dataset.f;
   s[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; renderSide(); save();
 });
-$("#new").addEventListener("click", () => { if (confirm("Clear the current patient?")) { const o = state.order; state = blank(); state.order = o; bindValues(); render(); } });
+$("#new").addEventListener("click", () => { if (confirm(T("clear"))) { const o = state.order; state = blank(); state.order = o; bindValues(); render(); } });
 $("#open").addEventListener("click", () => $("#file").click());
 $("#file").addEventListener("change", async e => {
   const file = e.target.files[0]; if (!file) return;
   try { const obj = JSON.parse(await file.text());
     const block = obj.checklist || JSON.parse((obj.extensions || []).find(x => x.name === "checklist")?.value || "null");
-    if (!block?.state) throw new Error("no checklist state in this file");
+    if (!block?.state) throw new Error(T("noState"));
     state = block.state; bindValues(); render();
-  } catch (err) { alert("Could not open the file: " + err.message); }
+  } catch (err) { alert(T("cannotOpen") + err.message); }
   e.target.value = "";
 });
 $("#savePy").addEventListener("click", () => download(pytheas(), fname("pytheas")));
 $("#savePp").addEventListener("click", () => download(phenopacket(), fname("phenopacket")));
-function bindValues() { $("#pid").value = state.patient.id || ""; $("#gene").value = state.patient.gene || "";
-  $("#age").value = state.patient.age || ""; $("#src").value = state.patient.source || ""; $("#order").value = state.order || "rank"; }
 
-const total = G.reduce((x, g) => x + g.n, 0);
-$("#method").textContent = `Items are ordered by how much each one adds, given the items above it, to telling apart the ` +
-  `${G.length} phenotypic groups found in ${total} published patients (${G.map(g => `${g.name}, ${g.n}`).join("; ")}), ` +
-  `measured as conditional mutual information with a small-sample correction. Bars show the share of published patients of ` +
-  `each group with an abnormal finding for the item; findings not mentioned in a publication count as not abnormal, so these ` +
-  `shares are lower bounds. "Most informative findings" orders items by the total uncertainty of the findings they settle, ` +
-  `whatever the group. Built ${DATA.built}; HPO version ${DATA.hpo_version}.`;
-bindPatient(); render();
+applyLang(); bindValues(); render();
 </script>
 </body>
 </html>
