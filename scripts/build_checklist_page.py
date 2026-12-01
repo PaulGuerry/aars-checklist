@@ -42,9 +42,9 @@ def main():
     ap.add_argument("--hpo-trees", required=True)
     ap.add_argument("--template", required=True)
     ap.add_argument("--out", default="docs/index.html")
-    ap.add_argument("--title", default="Record-review checklist: cytosolic aminoacyl-tRNA synthetase deficiencies")
+    ap.add_argument("--title", default="Record-review checklist")
     ap.add_argument("--hpo-version", default="unknown")
-    ap.add_argument("--title-fr", default="Grille de relecture des dossiers : déficits en aminoacyl-ARNt synthétases cytosoliques")
+    ap.add_argument("--title-fr", default="Grille de relecture des dossiers")
     ap.add_argument("--measurements", help="TSV of laboratory tests per item")
     ap.add_argument("--labels-fr", help="HPO Babelon TSV with French labels (rdfs:label rows)")
     ap.add_argument("--group-names-fr", default="Hepato-pulmonary=Hépato-pulmonaire,Leukoencephalopathy=Leucoencéphalopathie,"
