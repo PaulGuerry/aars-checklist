@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b616b; --line:#d9dce1; --bg:#fafaf8; --card:#fff; --accent:#2f5d8a;
+          --abn:#b4442f; --norm:#2e7d5b; --nd:#8a8f98; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1180px; margin:0 auto; padding:0 20px; }
+  header { padding-top:28px; }
+  h1 { font-size:1.45rem; margin:0 0 6px; font-weight:650; }
+  .lede { color:var(--muted); margin:0 0 18px; max-width:860px; }
+  .patient { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 14px; align-items:end;
+             background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  label { font-size:.8rem; color:var(--muted); display:block; }
+  input[type=text], select { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; font-size:.88rem; padding:6px 11px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  button:hover { border-color:#9aa1ab; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .spacer { flex:1; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:20px; margin:18px 0 30px; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } aside { position:static !important; } }
+  .item { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+  .item.abnormal { border-left-color:var(--abn); } .item.normal { border-left-color:var(--norm); } .item.nd { border-left-color:var(--nd); }
+  .head { display:flex; gap:12px; align-items:baseline; }
+  .num { font-weight:650; color:var(--muted); min-width:1.6em; text-align:right; }
+  .head h3 { font-size:1rem; margin:0; font-weight:600; }
+  .meta { font-size:.8rem; color:var(--muted); margin-top:2px; }
+  .tag { display:inline-block; padding:0 7px; border-radius:9px; background:#eef1f4; margin-right:6px; }
+  .freq { display:grid; grid-template-columns:repeat(var(--ng),minmax(0,1fr)); gap:4px 14px; margin:8px 0 8px 2.6em; font-size:.76rem; color:var(--muted); }
+  .bar { height:6px; background:#edf0f2; border-radius:3px; overflow:hidden; margin-top:2px; }
+  .bar > span { display:block; height:100%; }
+  .choice { margin-left:2.6em; display:flex; gap:6px; flex-wrap:wrap; }
+  .choice button.on[data-v=abnormal] { background:var(--abn); border-color:var(--abn); color:#fff; }
+  .choice button.on[data-v=normal] { background:var(--norm); border-color:var(--norm); color:#fff; }
+  .choice button.on[data-v=nd] { background:var(--nd); border-color:var(--nd); color:#fff; }
+  .detail { margin:10px 0 0 2.6em; font-size:.88rem; }
+  .terms { list-style:none; padding:0; margin:4px 0 8px; }
+  .terms li { display:flex; gap:8px; align-items:center; padding:3px 0; border-bottom:1px dashed #eceef1; }
+  .terms li:last-child { border-bottom:0; }
+  .terms .t { flex:1; }
+  .terms a { color:var(--muted); font-size:.75rem; text-decoration:none; margin-left:4px; }
+  .tri button { font-size:.76rem; padding:2px 8px; }
+  .tri button.on[data-v=present] { background:var(--abn); border-color:var(--abn); color:#fff; }
+  .tri button.on[data-v=absent] { background:var(--norm); border-color:var(--norm); color:#fff; }
+  .extra { display:grid; grid-template-columns:150px auto 1fr; gap:8px; align-items:center; margin-top:6px; }
+  .extra input[type=text] { font-size:.85rem; padding:4px 6px; }
+  .caveat { margin:8px 0 0 2.6em; font-size:.8rem; color:#7a5a12; }
+  aside { position:sticky; top:14px; align-self:start; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  aside h2 { font-size:.95rem; margin:0 0 8px; }
+  .post .row { margin:7px 0; font-size:.85rem; }
+  .post .bar { height:10px; }
+  .small { font-size:.78rem; color:var(--muted); }
+  .warn { font-size:.8rem; color:#8a3b12; background:#fff4ec; border:1px solid #f1d3bd; border-radius:6px; padding:6px 8px; margin-top:8px; }
+  footer { color:var(--muted); font-size:.82rem; padding-bottom:40px; max-width:1180px; }
+  footer h2 { font-size:.95rem; color:var(--ink); margin:22px 0 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>__TITLE__</h1>
+  <p class="lede">For each item, record what the patient's file shows: <b>abnormal</b>, <b>normal</b> or <b>not documented</b>.
+    Items are ordered so that the first ones tell the phenotypic groups apart best. A documented normal result records the
+    listed findings as absent; an abnormal one opens the specific findings. Nothing entered here leaves your browser.</p>
+</header>
+<main>
+  <section class="patient">
+    <div><label for="pid">Patient identifier (pseudonymised)</label><input type="text" id="pid"></div>
+    <div><label for="gene">Gene</label><select id="gene"></select></div>
+    <div><label for="age">Age at last record</label><input type="text" id="age" placeholder="e.g. 4 y 2 m"></div>
+    <div><label for="src">Record source / reviewer</label><input type="text" id="src"></div>
+    <div><label for="order">Order of items</label>
+      <select id="order"><option value="rank">Telling groups apart</option>
+        <option value="completeness">Most informative findings</option><option value="section">Organ system</option></select></div>
+    <div class="actions">
+      <button id="new">New patient</button>
+      <button id="open">Open saved file…</button><input type="file" id="file" accept=".json,application/json" hidden>
+      <span class="spacer"></span>
+      <button class="primary" id="savePy">Download PytheasDB record</button>
+      <button id="savePp">Download Phenopacket</button>
+    </div>
+  </section>
+  <div class="layout">
+    <div id="items"></div>
+    <aside>
+      <h2>Group estimate</h2>
+      <div class="post" id="post"></div>
+      <p class="small" id="progress"></p>
+      <p class="small">Bars on each item: share of the published patients of each group with an abnormal finding.</p>
+      <p class="small">Naive Bayes on the frequencies of abnormal findings in published patients; indicative only,
+        not a diagnostic tool. Items marked not documented do not count.</p>
+      <div id="warnings"></div>
+    </aside>
+  </div>
+</main>
+<footer>
+  <h2>How the order was set</h2>
+  <p id="method"></p>
+  <h2>Data and privacy</h2>
+  <p>The page runs entirely in your browser: nothing is sent to any server. A draft of the current patient is kept in this
+    browser's local storage until <i>New patient</i>. Use pseudonymised identifiers. Downloaded records list present findings
+    as <code>symptoms</code> and absent ones as <code>absentsymptoms</code> (PytheasDB), or as phenotypic features with
+    <code>excluded</code> set (GA4GH Phenopacket v2); the checklist state is included so that a record can be reopened.</p>
+</footer>
+<script>
+const DATA = /*__DATA__*/null;
+const KEY = "aars-checklist-v1";
+const G = DATA.groups, ITEMS = DATA.items, BYID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const LABEL = {}; ITEMS.forEach(i => [...i.excludes, ...i.subitems].forEach(t => LABEL[t.id] = t.label));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank = () => ({patient: {id: "", gene: "", age: "", source: ""}, order: "rank", items: {}});
+let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { return blank(); } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const st = id => state.items[id] || (state.items[id] = {status: null, terms: {}, age: "", illness: false, note: ""});
+const pct = (k, n) => Math.round(100 * k / n);
+const itemTerms = it => { const seen = new Set(); return [...it.excludes, ...it.subitems].filter(t => !seen.has(t.id) && seen.add(t.id)); };
+
+function sorted() {
+  const o = state.order || "rank";
+  return [...ITEMS].sort((a, b) => o === "completeness" ? b.completeness - a.completeness :
+    o === "section" ? a.section.localeCompare(b.section) || a.rank - b.rank : a.rank - b.rank);
+}
+
+function renderItems() {
+  $("#items").style.setProperty("--ng", G.length);
+  $("#items").innerHTML = sorted().map((it, i) => {
+    const s = st(it.id), terms = itemTerms(it);
+    const freq = G.map(g => { const c = it.groups[g.name], p = pct(c.k, c.n);
+      return `<div title="${esc(g.name)}: ${c.k} of ${c.n} published patients">${esc(g.name)} ${p}%
+        <div class="bar"><span style="width:${p}%;background:${g.colour}"></span></div></div>`; }).join("");
+    let detail = "";
+    if (s.status === "normal")
+      detail = `<div class="detail">Recorded as absent: ${it.excludes.map(t => esc(t.label)).join("; ")}
+        <span class="small">(and all more specific terms)</span>${extra(it, s)}</div>`;
+    if (s.status === "abnormal")
+      detail = `<div class="detail">Findings:<ul class="terms">${terms.map(t => `<li><span class="t">${esc(t.label)}
+        <a href="https://hpo.jax.org/browse/term/${t.id}" target="_blank" rel="noopener">${t.id}</a></span>
+        <span class="tri" data-item="${it.id}" data-term="${t.id}">
+        <button data-v="present" class="${s.terms[t.id] === "present" ? "on" : ""}">present</button>
+        <button data-v="absent" class="${s.terms[t.id] === "absent" ? "on" : ""}">absent</button></span></li>`).join("")}
+        </ul>${extra(it, s)}</div>`;
+    return `<article class="item ${s.status || ""}" id="item-${it.id}">
+      <div class="head"><span class="num">${i + 1}</span><div><h3>${esc(it.item)}</h3>
+      <div class="meta"><span class="tag">${esc(it.section)}</span>stated in ${pct(it.documented, 1)}% of published patients</div></div></div>
+      <div class="freq">${freq}</div>
+      <div class="choice" data-item="${it.id}">${[["abnormal", "Abnormal"], ["normal", "Normal"], ["nd", "Not documented"]]
+        .map(([v, l]) => `<button data-v="${v}" class="${s.status === v ? "on" : ""}">${l}</button>`).join("")}</div>
+      ${detail}${it.caveats ? `<p class="caveat">${esc(it.caveats)}</p>` : ""}</article>`;
+  }).join("");
+}
+
+function extra(it, s) {
+  return `<div class="extra" data-item="${it.id}"><input type="text" data-f="age" placeholder="age at exam" value="${esc(s.age)}">
+    <label><input type="checkbox" data-f="illness" ${s.illness ? "checked" : ""}> during intercurrent illness</label>
+    <input type="text" data-f="note" placeholder="note" value="${esc(s.note)}"></div>`;
+}
+
+function collect() {
+  const present = new Map(), absent = new Map(), absentFrom = new Map(), warnings = [];
+  for (const it of ITEMS) {
+    const s = state.items[it.id]; if (!s || !s.status || s.status === "nd") continue;
+    const note = [it.id, s.age && `age ${s.age}`, s.illness && "during intercurrent illness", s.note].filter(Boolean).join("; ");
+    if (s.status === "normal") it.excludes.forEach(t => { absent.set(t.id, note); absentFrom.set(t.id, it); });
+    if (s.status === "abnormal") {
+      const chosen = Object.entries(s.terms).filter(([, v]) => v);
+      if (!chosen.some(([, v]) => v === "present")) warnings.push(`“${it.item}” is abnormal but no finding is marked present.`);
+      chosen.forEach(([t, v]) => (v === "present" ? present : absent).set(t, note));
+    }
+  }
+  // an absent term cannot have a present descendant (HPO true-path rule): the absence is pushed down to
+  // the item's more specific terms that do not lead to a present finding (normal MRI with microcephaly)
+  const leadsTo = (p, a) => p === a || (DATA.ancestors[p] || []).includes(a);
+  for (const a of [...absent.keys()]) {
+    const child = [...present.keys()].find(p => leadsTo(p, a));
+    if (!child) continue;
+    const note = absent.get(a), it = absentFrom.get(a), moved = [];
+    absent.delete(a);
+    for (const t of it ? it.subitems : []) {
+      if (t.id === a || !(DATA.ancestors[t.id] || []).includes(a)) continue;
+      if ([...present.keys()].some(p => leadsTo(p, t.id)) || absent.has(t.id)) continue;
+      absent.set(t.id, note); moved.push(t.label);
+    }
+    warnings.push(`${LABEL[a]} cannot be recorded absent, because ${child === a ? "it is also" : LABEL[child] + " is"} recorded present; ` +
+      (moved.length ? `its more specific terms are recorded absent instead (${moved.join(", ")}).` : "the absence was dropped."));
+  }
+  return {present, absent, warnings};
+}
+
+function renderSide() {
+  const lp = G.map(g => Math.log(g.n)); let used = 0;
+  for (const it of ITEMS) { const s = state.items[it.id]; if (!s || !["abnormal", "normal"].includes(s.status)) continue; used++;
+    G.forEach((g, i) => { const c = it.groups[g.name], p = (c.k + 1) / (c.n + 2); lp[i] += Math.log(s.status === "abnormal" ? p : 1 - p); }); }
+  const m = Math.max(...lp), w = lp.map(x => Math.exp(x - m)), z = w.reduce((x, y) => x + y, 0);
+  $("#post").innerHTML = G.map((g, i) => `<div class="row">${esc(g.name)} <b>${Math.round(100 * w[i] / z)}%</b>
+    <div class="bar"><span style="width:${100 * w[i] / z}%;background:${g.colour}"></span></div></div>`).join("");
+  const n = s => ITEMS.filter(it => state.items[it.id]?.status === s).length;
+  $("#progress").textContent = `${used} item(s) used. Abnormal ${n("abnormal")}, normal ${n("normal")}, not documented ${n("nd")}, unanswered ${ITEMS.length - n("abnormal") - n("normal") - n("nd")}.`;
+  $("#warnings").innerHTML = collect().warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("");
+}
+
+function render() { renderItems(); renderSide(); save(); }
+
+function download(obj, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], {type: "application/json"}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fname = suffix => `${(state.patient.id || "patient").replace(/[^\w.-]+/g, "_")}_${suffix}.json`;
+const checklistBlock = () => ({tool: DATA.title, built: DATA.built, hpo_version: DATA.hpo_version, saved: new Date().toISOString(), state});
+
+function pytheas() {
+  const {present, absent} = collect(), code = t => t.slice(3);
+  return {id: state.patient.id, gene: state.patient.gene ? [state.patient.gene] : [], age_at_record: state.patient.age,
+    source: state.patient.source, symptoms: [...present].map(([t, n]) => [code(t), n, null]),
+    absentsymptoms: [...absent].map(([t, n]) => [code(t), n, null]), checklist: checklistBlock()};
+}
+
+function phenopacket() {
+  const {present, absent} = collect(), f = (t, n, ex) => ({type: {id: t, label: LABEL[t]}, ...(ex ? {excluded: true} : {}), description: n});
+  return {id: `${state.patient.id || "patient"}-checklist`, subject: {id: state.patient.id || "patient"},
+    phenotypicFeatures: [...[...present].map(([t, n]) => f(t, n, false)), ...[...absent].map(([t, n]) => f(t, n, true))],
+    metaData: {created: new Date().toISOString(), createdBy: DATA.title, phenopacketSchemaVersion: "2.0",
+      resources: [{id: "hp", name: "human phenotype ontology", url: "http://purl.obolibrary.org/obo/hp.owl",
+        version: DATA.hpo_version, namespacePrefix: "HP", iriPrefix: "http://purl.obolibrary.org/obo/HP_"}]},
+    extensions: [{name: "checklist", value: JSON.stringify(checklistBlock())}]};
+}
+
+function bindPatient() {
+  $("#gene").innerHTML = `<option value=""></option>` + DATA.genes.map(g => `<option>${g}</option>`).join("") + `<option>other</option>`;
+  const f = {pid: "id", gene: "gene", age: "age", src: "source"};
+  for (const [el, k] of Object.entries(f)) { $("#" + el).value = state.patient[k] || "";
+    $("#" + el).addEventListener("input", e => { state.patient[k] = e.target.value; save(); }); }
+  $("#order").value = state.order || "rank";
+  $("#order").addEventListener("change", e => { state.order = e.target.value; render(); });
+}
+
+$("#items").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const choice = b.closest(".choice"), tri = b.closest(".tri");
+  if (choice) { const s = st(choice.dataset.item); s.status = s.status === b.dataset.v ? null : b.dataset.v; render();
+    document.getElementById("item-" + choice.dataset.item)?.scrollIntoView({block: "nearest"}); }
+  if (tri) { const s = st(tri.dataset.item); s.terms[tri.dataset.term] = s.terms[tri.dataset.term] === b.dataset.v ? null : b.dataset.v; render(); }
+});
+$("#items").addEventListener("change", e => {
+  const box = e.target.closest(".extra"); if (!box) return;
+  const s = st(box.dataset.item), f = e.target.dataset.f;
+  s[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; renderSide(); save();
+});
+$("#new").addEventListener("click", () => { if (confirm("Clear the current patient?")) { const o = state.order; state = blank(); state.order = o; bindValues(); render(); } });
+$("#open").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const obj = JSON.parse(await file.text());
+    const block = obj.checklist || JSON.parse((obj.extensions || []).find(x => x.name === "checklist")?.value || "null");
+    if (!block?.state) throw new Error("no checklist state in this file");
+    state = block.state; bindValues(); render();
+  } catch (err) { alert("Could not open the file: " + err.message); }
+  e.target.value = "";
+});
+$("#savePy").addEventListener("click", () => download(pytheas(), fname("pytheas")));
+$("#savePp").addEventListener("click", () => download(phenopacket(), fname("phenopacket")));
+function bindValues() { $("#pid").value = state.patient.id || ""; $("#gene").value = state.patient.gene || "";
+  $("#age").value = state.patient.age || ""; $("#src").value = state.patient.source || ""; $("#order").value = state.order || "rank"; }
+
+const total = G.reduce((x, g) => x + g.n, 0);
+$("#method").textContent = `Items are ordered by how much each one adds, given the items above it, to telling apart the ` +
+  `${G.length} phenotypic groups found in ${total} published patients (${G.map(g => `${g.name}, ${g.n}`).join("; ")}), ` +
+  `measured as conditional mutual information with a small-sample correction. Bars show the share of published patients of ` +
+  `each group with an abnormal finding for the item; findings not mentioned in a publication count as not abnormal, so these ` +
+  `shares are lower bounds. "Most informative findings" orders items by the total uncertainty of the findings they settle, ` +
+  `whatever the group. Built ${DATA.built}; HPO version ${DATA.hpo_version}.`;
+bindPatient(); render();
+</script>
+</body>
+</html>

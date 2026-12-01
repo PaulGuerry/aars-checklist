@@ -1,0 +1,29 @@
+item_id	section	item	n_abnormal	n_normal	n_unknown	documented	abn_Hepato-pulmonary	k_Hepato-pulmonary	n_Hepato-pulmonary	abn_Leukoencephalopathy	k_Leukoencephalopathy	n_Leukoencephalopathy	abn_Microcephalic NDD	k_Microcephalic NDD	n_Microcephalic NDD	mi_bits	n_known	mi_known_bits	completeness_bits	greedy_rank	greedy_gain_bits
+liver_tests	Liver	Liver enzymes and bilirubin (ALT, AST, GGT, bilirubin)	78	34	191	0.37	0.805	70	87	0.023	2	88	0.047	6	128	0.4575	112	0.3413	3.641	1	0.4527
+chest	Respiratory	Chest imaging (CT preferred)	70	18	215	0.29	0.667	58	87	0.057	5	88	0.055	7	128	0.2955	88	0.0313	2.103	2	0.2217
+ofc	Growth	Head circumference, serial	173	22	108	0.644	0.368	32	87	0.375	33	88	0.844	108	128	0.1716	195	0.096	2.37	3	0.1622
+face	Head and neck	Dysmorphology examination	92	0	211	0.304	0.23	20	87	0.159	14	88	0.453	58	128	0.059	92	0.0	0.886	4	0.1124
+eye	Eye	Ophthalmological examination with fundus and visual acuity	134	38	131	0.568	0.264	23	87	0.75	66	88	0.352	45	128	0.1203	172	0.0084	2.651	5	0.1137
+liver_function	Liver	Liver synthetic function (albumin, prothrombin time or INR)	61	41	201	0.337	0.644	56	87	0.034	3	88	0.016	2	128	0.3434	102	0.4531	2.03	6	0.0997
+neuro	Nervous system	Neurological examination (tone, strength, coordination, movements, reflexes)	231	24	48	0.842	0.494	43	87	0.92	81	88	0.836	107	128	0.1156	255	0.0468	6.458	7	0.0465
+feeding	Digestive	Feeding and digestive history	127	25	151	0.502	0.609	53	87	0.432	38	88	0.281	36	128	0.0553	152	0.0435	2.151	8	0.0376
+eeg	Nervous system	Electroencephalogram	41	11	251	0.172	0.0	0	87	0.102	9	88	0.25	32	128	0.0908	52	0.0556	0.572	9	0.0733
+weight	Growth	Weight for age, serial	164	12	127	0.581	0.943	82	87	0.295	26	88	0.438	56	128	0.232	176	0.1333	2.989	10	0.0412
+mri	Nervous system	Brain MRI	245	13	45	0.851	0.609	53	87	0.852	75	88	0.914	117	128	0.0732	258	0.0047	5.173	11	0.0446
+hearing	Ear	Hearing test (audiometry or auditory brainstem responses)	60	28	215	0.29	0.149	13	87	0.307	27	88	0.156	20	128	0.0208	88	0.0335	2.119	12	0.0351
+seizure	Nervous system	History of seizures	143	59	101	0.667	0.299	26	87	0.477	42	88	0.586	75	128	0.0417	202	0.0002	1.156	13	0.0306
+birth	Growth	Birth parameters and gestational age (weight, length and head circumference at birth)	67	54	182	0.399	0.402	35	87	0.08	7	88	0.195	25	128	0.0657	121	0.2692	1.596	14	0.014
+ncs	Nervous system	Nerve conduction studies and electromyography	14	34	255	0.158	0.0	0	87	0.045	4	88	0.078	10	128	0.0255	48	0.0782	0.416	15	0.0189
+dev	Neurodevelopment	Developmental milestones or cognitive assessment	270	11	22	0.927	0.69	60	87	0.943	83	88	0.992	127	128	0.1208	281	0.0263	4.825	16	0.009
+skin	Integument	Skin, hair and nail examination	54	11	238	0.215	0.184	16	87	0.068	6	88	0.25	32	128	0.0314	65	0.1245	1.254	17	0.0051
+height	Growth	Length or height for age	71	16	216	0.287	0.287	25	87	0.045	4	88	0.328	42	128	0.0739	87	0.5226	1.559	18	0.0028
+abdo_us	Liver	Abdominal ultrasound (liver, spleen, ascites)	78	24	201	0.337	0.701	61	87	0.057	5	88	0.094	12	128	0.2892	102	0.1364	3.048	19	0.0
+cbc	Blood	Full blood count	67	3	233	0.231	0.552	48	87	0.057	5	88	0.109	14	128	0.1755	70	0.0232	1.857	20	0.0
+heart	Heart	Echocardiography	19	33	251	0.172	0.034	3	87	0.068	6	88	0.078	10	128	0.0046	52	0.0105	0.561	21	0.0
+immune	Immune	Infections and immunoglobulins	29	14	260	0.142	0.241	21	87	0.023	2	88	0.047	6	128	0.0655	43	0.0305	0.574	22	0.0
+kidney	Kidney	Renal function, urinalysis and renal ultrasound	20	32	251	0.172	0.161	14	87	0.023	2	88	0.031	4	128	0.0379	52	0.1715	0.555	23	0.0
+metabolic	Metabolism	Glucose, lactate, ammonia and acid-base status	37	17	249	0.178	0.276	24	87	0.102	9	88	0.031	4	128	0.0684	54	0.0291	0.925	24	0.0
+msk	Musculoskeletal	Spine and joints	12	7	284	0.063	0.034	3	87	0.034	3	88	0.047	6	128	0.0007	19	0.1515	0.257	25	0.0
+pancreas	Digestive	Pancreatic tests (lipase, faecal elastase)	10	17	276	0.089	0.103	9	87	0.0	0	88	0.008	1	128	0.0436	27	0.275	0.225	26	0.0
+resp	Respiratory	Respiratory history and examination	35	25	243	0.198	0.322	28	87	0.023	2	88	0.039	5	128	0.1101	60	0.0981	0.904	27	0.0
+thyroid	Endocrine	Thyroid function	13	10	280	0.076	0.069	6	87	0.011	1	88	0.047	6	128	0.0101	23	0.089	0.255	28	0.0

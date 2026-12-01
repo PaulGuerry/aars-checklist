@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record-review checklist: cytosolic aminoacyl-tRNA synthetase deficiencies</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b616b; --line:#d9dce1; --bg:#fafaf8; --card:#fff; --accent:#2f5d8a;
+          --abn:#b4442f; --norm:#2e7d5b; --nd:#8a8f98; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:1180px; margin:0 auto; padding:0 20px; }
+  header { padding-top:28px; }
+  h1 { font-size:1.45rem; margin:0 0 6px; font-weight:650; }
+  .lede { color:var(--muted); margin:0 0 18px; max-width:860px; }
+  .patient { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 14px; align-items:end;
+             background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  label { font-size:.8rem; color:var(--muted); display:block; }
+  input[type=text], select { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; font-size:.88rem; padding:6px 11px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  button:hover { border-color:#9aa1ab; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .spacer { flex:1; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:20px; margin:18px 0 30px; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } aside { position:static !important; } }
+  .item { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+  .item.abnormal { border-left-color:var(--abn); } .item.normal { border-left-color:var(--norm); } .item.nd { border-left-color:var(--nd); }
+  .head { display:flex; gap:12px; align-items:baseline; }
+  .num { font-weight:650; color:var(--muted); min-width:1.6em; text-align:right; }
+  .head h3 { font-size:1rem; margin:0; font-weight:600; }
+  .meta { font-size:.8rem; color:var(--muted); margin-top:2px; }
+  .tag { display:inline-block; padding:0 7px; border-radius:9px; background:#eef1f4; margin-right:6px; }
+  .freq { display:grid; grid-template-columns:repeat(var(--ng),minmax(0,1fr)); gap:4px 14px; margin:8px 0 8px 2.6em; font-size:.76rem; color:var(--muted); }
+  .bar { height:6px; background:#edf0f2; border-radius:3px; overflow:hidden; margin-top:2px; }
+  .bar > span { display:block; height:100%; }
+  .choice { margin-left:2.6em; display:flex; gap:6px; flex-wrap:wrap; }
+  .choice button.on[data-v=abnormal] { background:var(--abn); border-color:var(--abn); color:#fff; }
+  .choice button.on[data-v=normal] { background:var(--norm); border-color:var(--norm); color:#fff; }
+  .choice button.on[data-v=nd] { background:var(--nd); border-color:var(--nd); color:#fff; }
+  .detail { margin:10px 0 0 2.6em; font-size:.88rem; }
+  .terms { list-style:none; padding:0; margin:4px 0 8px; }
+  .terms li { display:flex; gap:8px; align-items:center; padding:3px 0; border-bottom:1px dashed #eceef1; }
+  .terms li:last-child { border-bottom:0; }
+  .terms .t { flex:1; }
+  .terms a { color:var(--muted); font-size:.75rem; text-decoration:none; margin-left:4px; }
+  .tri button { font-size:.76rem; padding:2px 8px; }
+  .tri button.on[data-v=present] { background:var(--abn); border-color:var(--abn); color:#fff; }
+  .tri button.on[data-v=absent] { background:var(--norm); border-color:var(--norm); color:#fff; }
+  .extra { display:grid; grid-template-columns:150px auto 1fr; gap:8px; align-items:center; margin-top:6px; }
+  .extra input[type=text] { font-size:.85rem; padding:4px 6px; }
+  .caveat { margin:8px 0 0 2.6em; font-size:.8rem; color:#7a5a12; }
+  aside { position:sticky; top:14px; align-self:start; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  aside h2 { font-size:.95rem; margin:0 0 8px; }
+  .post .row { margin:7px 0; font-size:.85rem; }
+  .post .bar { height:10px; }
+  .small { font-size:.78rem; color:var(--muted); }
+  .warn { font-size:.8rem; color:#8a3b12; background:#fff4ec; border:1px solid #f1d3bd; border-radius:6px; padding:6px 8px; margin-top:8px; }
+  footer { color:var(--muted); font-size:.82rem; padding-bottom:40px; max-width:1180px; }
+  footer h2 { font-size:.95rem; color:var(--ink); margin:22px 0 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Record-review checklist: cytosolic aminoacyl-tRNA synthetase deficiencies</h1>
+  <p class="lede">For each item, record what the patient's file shows: <b>abnormal</b>, <b>normal</b> or <b>not documented</b>.
+    Items are ordered so that the first ones tell the phenotypic groups apart best. A documented normal result records the
+    listed findings as absent; an abnormal one opens the specific findings. Nothing entered here leaves your browser.</p>
+</header>
+<main>
+  <section class="patient">
+    <div><label for="pid">Patient identifier (pseudonymised)</label><input type="text" id="pid"></div>
+    <div><label for="gene">Gene</label><select id="gene"></select></div>
+    <div><label for="age">Age at last record</label><input type="text" id="age" placeholder="e.g. 4 y 2 m"></div>
+    <div><label for="src">Record source / reviewer</label><input type="text" id="src"></div>
+    <div><label for="order">Order of items</label>
+      <select id="order"><option value="rank">Telling groups apart</option>
+        <option value="completeness">Most informative findings</option><option value="section">Organ system</option></select></div>
+    <div class="actions">
+      <button id="new">New patient</button>
+      <button id="open">Open saved file…</button><input type="file" id="file" accept=".json,application/json" hidden>
+      <span class="spacer"></span>
+      <button class="primary" id="savePy">Download PytheasDB record</button>
+      <button id="savePp">Download Phenopacket</button>
+    </div>
+  </section>
+  <div class="layout">
+    <div id="items"></div>
+    <aside>
+      <h2>Group estimate</h2>
+      <div class="post" id="post"></div>
+      <p class="small" id="progress"></p>
+      <p class="small">Bars on each item: share of the published patients of each group with an abnormal finding.</p>
+      <p class="small">Naive Bayes on the frequencies of abnormal findings in published patients; indicative only,
+        not a diagnostic tool. Items marked not documented do not count.</p>
+      <div id="warnings"></div>
+    </aside>
+  </div>
+</main>
+<footer>
+  <h2>How the order was set</h2>
+  <p id="method"></p>
+  <h2>Data and privacy</h2>
+  <p>The page runs entirely in your browser: nothing is sent to any server. A draft of the current patient is kept in this
+    browser's local storage until <i>New patient</i>. Use pseudonymised identifiers. Downloaded records list present findings
+    as <code>symptoms</code> and absent ones as <code>absentsymptoms</code> (PytheasDB), or as phenotypic features with
+    <code>excluded</code> set (GA4GH Phenopacket v2); the checklist state is included so that a record can be reopened.</p>
+</footer>
+<script>
+const DATA = {"title":"Record-review checklist: cytosolic aminoacyl-tRNA synthetase deficiencies","built":"2026-12-01","hpo_version":"unknown","groups":[{"name":"Hepato-pulmonary","n":87,"colour":"#d9822b"},{"name":"Leukoencephalopathy","n":88,"colour":"#3f7fd0"},{"name":"Microcephalic NDD","n":128,"colour":"#7b52b9"}],"genes":["AARS1","CARS1","DARS1","EPRS1","FARSA","FARSB","GARS1","HARS1","IARS1","KARS1","LARS1","MARS1","NARS1","QARS1","RARS1","SARS1","TARS1","VARS1","WARS1","YARS1"],"items":[{"id":"birth","section":"Growth","item":"Birth parameters and gestational age (weight, length and head circumference at birth)","caveats":"Use birth centiles for gestational age.","excludes":[{"id":"HP:0001511","label":"Intrauterine growth retardation"},{"id":"HP:0001518","label":"Small for gestational age"},{"id":"HP:0001622","label":"Premature birth"}],"subitems":[],"documented":0.399,"mi":0.0657,"gain":0.014,"rank":14,"completeness":1.596,"groups":{"Hepato-pulmonary":{"k":35,"n":87},"Leukoencephalopathy":{"k":7,"n":88},"Microcephalic NDD":{"k":25,"n":128}}},{"id":"weight","section":"Growth","item":"Weight for age, serial","caveats":"Record the lowest SD score and the age at which it was measured.","excludes":[{"id":"HP:0004323","label":"Abnormality of body weight"}],"subitems":[{"id":"HP:0001508","label":"Failure to thrive"},{"id":"HP:0004325","label":"Decreased body weight"}],"documented":0.581,"mi":0.232,"gain":0.0412,"rank":10,"completeness":2.989,"groups":{"Hepato-pulmonary":{"k":82,"n":87},"Leukoencephalopathy":{"k":26,"n":88},"Microcephalic NDD":{"k":56,"n":128}}},{"id":"height","section":"Growth","item":"Length or height for age","caveats":"","excludes":[{"id":"HP:0000002","label":"Abnormality of body height"}],"subitems":[{"id":"HP:0004322","label":"Short stature"}],"documented":0.287,"mi":0.0739,"gain":0.0028,"rank":18,"completeness":1.559,"groups":{"Hepato-pulmonary":{"k":25,"n":87},"Leukoencephalopathy":{"k":4,"n":88},"Microcephalic NDD":{"k":42,"n":128}}},{"id":"ofc","section":"Growth","item":"Head circumference, serial","caveats":"A normal value at birth does not exclude secondary microcephaly: a measurement after 12 months is needed.","excludes":[{"id":"HP:0000240","label":"Abnormality of skull size"}],"subitems":[{"id":"HP:0000252","label":"Microcephaly"},{"id":"HP:0005484","label":"Secondary microcephaly"},{"id":"HP:0000256","label":"Macrocephaly"}],"documented":0.644,"mi":0.1716,"gain":0.1622,"rank":3,"completeness":2.37,"groups":{"Hepato-pulmonary":{"k":32,"n":87},"Leukoencephalopathy":{"k":33,"n":88},"Microcephalic NDD":{"k":108,"n":128}}},{"id":"dev","section":"Neurodevelopment","item":"Developmental milestones or cognitive assessment","caveats":"Age-dependent: a normal assessment before 12 months does not exclude later delay.","excludes":[{"id":"HP:0012759","label":"Neurodevelopmental abnormality"}],"subitems":[{"id":"HP:0001263","label":"Global developmental delay"},{"id":"HP:0001270","label":"Motor delay"},{"id":"HP:0000750","label":"Delayed speech and language development"},{"id":"HP:0001249","label":"Intellectual disability"},{"id":"HP:0002376","label":"Developmental regression"}],"documented":0.927,"mi":0.1208,"gain":0.009,"rank":16,"completeness":4.825,"groups":{"Hepato-pulmonary":{"k":60,"n":87},"Leukoencephalopathy":{"k":83,"n":88},"Microcephalic NDD":{"k":127,"n":128}}},{"id":"neuro","section":"Nervous system","item":"Neurological examination (tone, strength, coordination, movements, reflexes)","caveats":"","excludes":[{"id":"HP:0003808","label":"Abnormal muscle tone"},{"id":"HP:0001251","label":"Ataxia"},{"id":"HP:0002071","label":"Abnormality of extrapyramidal motor function"},{"id":"HP:0031826","label":"Abnormal reflex"},{"id":"HP:0001324","label":"Muscle weakness"}],"subitems":[{"id":"HP:0001252","label":"Hypotonia"},{"id":"HP:0001290","label":"Generalized hypotonia"},{"id":"HP:0001257","label":"Spasticity"},{"id":"HP:0001260","label":"Dysarthria"}],"documented":0.842,"mi":0.1156,"gain":0.0465,"rank":7,"completeness":6.458,"groups":{"Hepato-pulmonary":{"k":43,"n":87},"Leukoencephalopathy":{"k":81,"n":88},"Microcephalic NDD":{"k":107,"n":128}}},{"id":"seizure","section":"Nervous system","item":"History of seizures","caveats":"History-based: absence must be stated explicitly in the record.","excludes":[{"id":"HP:0001250","label":"Seizure"}],"subitems":[{"id":"HP:0011097","label":"Epileptic spasm"}],"documented":0.667,"mi":0.0417,"gain":0.0306,"rank":13,"completeness":1.156,"groups":{"Hepato-pulmonary":{"k":26,"n":87},"Leukoencephalopathy":{"k":42,"n":88},"Microcephalic NDD":{"k":75,"n":128}}},{"id":"eeg","section":"Nervous system","item":"Electroencephalogram","caveats":"","excludes":[{"id":"HP:0002353","label":"EEG abnormality"}],"subitems":[],"documented":0.172,"mi":0.0908,"gain":0.0733,"rank":9,"completeness":0.572,"groups":{"Hepato-pulmonary":{"k":0,"n":87},"Leukoencephalopathy":{"k":9,"n":88},"Microcephalic NDD":{"k":32,"n":128}}},{"id":"mri","section":"Nervous system","item":"Brain MRI","caveats":"Myelination is judged against age norms; an early MRI may need repeating to show hypomyelination.","excludes":[{"id":"HP:0410263","label":"Brain imaging abnormality"},{"id":"HP:0012443","label":"Abnormal brain morphology"}],"subitems":[{"id":"HP:0011400","label":"Abnormal CNS myelination"},{"id":"HP:0002500","label":"Abnormal cerebral white matter morphology"},{"id":"HP:0012444","label":"Brain atrophy"},{"id":"HP:0001272","label":"Cerebellar atrophy"},{"id":"HP:0001321","label":"Cerebellar hypoplasia"},{"id":"HP:0001273","label":"Abnormal corpus callosum morphology"},{"id":"HP:0002134","label":"Abnormal basal ganglia morphology"}],"documented":0.851,"mi":0.0732,"gain":0.0446,"rank":11,"completeness":5.173,"groups":{"Hepato-pulmonary":{"k":53,"n":87},"Leukoencephalopathy":{"k":75,"n":88},"Microcephalic NDD":{"k":117,"n":128}}},{"id":"ncs","section":"Nervous system","item":"Nerve conduction studies and electromyography","caveats":"Dominant axonal neuropathies (AARS1, GARS1, HARS1, KARS1, YARS1) can begin in adulthood.","excludes":[{"id":"HP:0040129","label":"Abnormal nerve conduction velocity"},{"id":"HP:0009830","label":"Peripheral neuropathy"}],"subitems":[],"documented":0.158,"mi":0.0255,"gain":0.0189,"rank":15,"completeness":0.416,"groups":{"Hepato-pulmonary":{"k":0,"n":87},"Leukoencephalopathy":{"k":4,"n":88},"Microcephalic NDD":{"k":10,"n":128}}},{"id":"hearing","section":"Ear","item":"Hearing test (audiometry or auditory brainstem responses)","caveats":"Newborn screening does not exclude progressive hearing loss.","excludes":[{"id":"HP:0000364","label":"Hearing abnormality"}],"subitems":[{"id":"HP:0000365","label":"Hearing impairment"},{"id":"HP:0000407","label":"Sensorineural hearing impairment"}],"documented":0.29,"mi":0.0208,"gain":0.0351,"rank":12,"completeness":2.119,"groups":{"Hepato-pulmonary":{"k":13,"n":87},"Leukoencephalopathy":{"k":27,"n":88},"Microcephalic NDD":{"k":20,"n":128}}},{"id":"eye","section":"Eye","item":"Ophthalmological examination with fundus and visual acuity","caveats":"Only a complete examination excludes the whole system.","excludes":[{"id":"HP:0000478","label":"Abnormality of the eye"}],"subitems":[{"id":"HP:0000639","label":"Nystagmus"},{"id":"HP:0000486","label":"Strabismus"},{"id":"HP:0000505","label":"Visual impairment"},{"id":"HP:0000648","label":"Optic atrophy"},{"id":"HP:0000580","label":"Pigmentary retinopathy"},{"id":"HP:0000518","label":"Cataract"}],"documented":0.568,"mi":0.1203,"gain":0.1137,"rank":5,"completeness":2.651,"groups":{"Hepato-pulmonary":{"k":23,"n":87},"Leukoencephalopathy":{"k":66,"n":88},"Microcephalic NDD":{"k":45,"n":128}}},{"id":"liver_tests","section":"Liver","item":"Liver enzymes and bilirubin (ALT, AST, GGT, bilirubin)","caveats":"Episodic: record values during intercurrent illness separately; normal values between crises do not exclude episodic liver failure.","excludes":[{"id":"HP:0002910","label":"Elevated circulating hepatic transaminase concentration"},{"id":"HP:0002904","label":"Hyperbilirubinemia"},{"id":"HP:0030948","label":"Elevated gamma-glutamyltransferase level"}],"subitems":[{"id":"HP:0031964","label":"Elevated circulating alanine aminotransferase concentration"},{"id":"HP:0031956","label":"Elevated circulating aspartate aminotransferase concentration"},{"id":"HP:0001396","label":"Cholestasis"}],"documented":0.37,"mi":0.4575,"gain":0.4527,"rank":1,"completeness":3.641,"groups":{"Hepato-pulmonary":{"k":70,"n":87},"Leukoencephalopathy":{"k":2,"n":88},"Microcephalic NDD":{"k":6,"n":128}}},{"id":"liver_function","section":"Liver","item":"Liver synthetic function (albumin, prothrombin time or INR)","caveats":"Same timing caveat as liver tests; hypoalbuminemia can also come from protein loss.","excludes":[{"id":"HP:0003073","label":"Hypoalbuminemia"},{"id":"HP:0008151","label":"Prolonged prothrombin time"},{"id":"HP:0001410","label":"Decreased liver function"}],"subitems":[{"id":"HP:0006554","label":"Acute hepatic failure"},{"id":"HP:0100626","label":"Chronic hepatic failure"}],"documented":0.337,"mi":0.3434,"gain":0.0997,"rank":6,"completeness":2.03,"groups":{"Hepato-pulmonary":{"k":56,"n":87},"Leukoencephalopathy":{"k":3,"n":88},"Microcephalic NDD":{"k":2,"n":128}}},{"id":"abdo_us","section":"Liver","item":"Abdominal ultrasound (liver, spleen, ascites)","caveats":"Does not exclude fibrosis without elastography or histology.","excludes":[{"id":"HP:0002240","label":"Hepatomegaly"},{"id":"HP:0001744","label":"Splenomegaly"},{"id":"HP:0001397","label":"Hepatic steatosis"},{"id":"HP:0001541","label":"Ascites"},{"id":"HP:0410042","label":"Abnormal liver morphology"}],"subitems":[{"id":"HP:0001395","label":"Hepatic fibrosis"},{"id":"HP:0001394","label":"Cirrhosis"}],"documented":0.337,"mi":0.2892,"gain":0.0,"rank":19,"completeness":3.048,"groups":{"Hepato-pulmonary":{"k":61,"n":87},"Leukoencephalopathy":{"k":5,"n":88},"Microcephalic NDD":{"k":12,"n":128}}},{"id":"feeding","section":"Digestive","item":"Feeding and digestive history","caveats":"","excludes":[{"id":"HP:0011968","label":"Feeding difficulties"},{"id":"HP:0002015","label":"Dysphagia"},{"id":"HP:0002020","label":"Gastroesophageal reflux"},{"id":"HP:0002013","label":"Vomiting"},{"id":"HP:0002014","label":"Diarrhea"},{"id":"HP:0002024","label":"Malabsorption"}],"subitems":[],"documented":0.502,"mi":0.0553,"gain":0.0376,"rank":8,"completeness":2.151,"groups":{"Hepato-pulmonary":{"k":53,"n":87},"Leukoencephalopathy":{"k":38,"n":88},"Microcephalic NDD":{"k":36,"n":128}}},{"id":"pancreas","section":"Digestive","item":"Pancreatic tests (lipase, faecal elastase)","caveats":"","excludes":[{"id":"HP:0001733","label":"Pancreatitis"},{"id":"HP:0001738","label":"Exocrine pancreatic insufficiency"}],"subitems":[],"documented":0.089,"mi":0.0436,"gain":0.0,"rank":26,"completeness":0.225,"groups":{"Hepato-pulmonary":{"k":9,"n":87},"Leukoencephalopathy":{"k":0,"n":88},"Microcephalic NDD":{"k":1,"n":128}}},{"id":"chest","section":"Respiratory","item":"Chest imaging (CT preferred)","caveats":"A normal chest X-ray does not exclude interstitial lung disease or early alveolar proteinosis.","excludes":[{"id":"HP:0002088","label":"Abnormal lung morphology"}],"subitems":[{"id":"HP:0006517","label":"Intraalveolar phospholipid accumulation"},{"id":"HP:0006530","label":"Abnormal pulmonary interstitial morphology"},{"id":"HP:0002206","label":"Pulmonary fibrosis"}],"documented":0.29,"mi":0.2955,"gain":0.2217,"rank":2,"completeness":2.103,"groups":{"Hepato-pulmonary":{"k":58,"n":87},"Leukoencephalopathy":{"k":5,"n":88},"Microcephalic NDD":{"k":7,"n":128}}},{"id":"resp","section":"Respiratory","item":"Respiratory history and examination","caveats":"","excludes":[{"id":"HP:0002093","label":"Respiratory insufficiency"},{"id":"HP:0002098","label":"Respiratory distress"},{"id":"HP:0002789","label":"Tachypnea"},{"id":"HP:0002205","label":"Recurrent respiratory infections"}],"subitems":[],"documented":0.198,"mi":0.1101,"gain":0.0,"rank":27,"completeness":0.904,"groups":{"Hepato-pulmonary":{"k":28,"n":87},"Leukoencephalopathy":{"k":2,"n":88},"Microcephalic NDD":{"k":5,"n":128}}},{"id":"cbc","section":"Blood","item":"Full blood count","caveats":"","excludes":[{"id":"HP:0001903","label":"Anemia"},{"id":"HP:0011873","label":"Abnormal platelet count"},{"id":"HP:0011893","label":"Abnormal leukocyte count"}],"subitems":[{"id":"HP:0001873","label":"Thrombocytopenia"},{"id":"HP:0001875","label":"Decreased total neutrophil count"},{"id":"HP:0001888","label":"Decreased total lymphocyte count"},{"id":"HP:0001935","label":"Microcytic anemia"},{"id":"HP:0001972","label":"Macrocytic anemia"}],"documented":0.231,"mi":0.1755,"gain":0.0,"rank":20,"completeness":1.857,"groups":{"Hepato-pulmonary":{"k":48,"n":87},"Leukoencephalopathy":{"k":5,"n":88},"Microcephalic NDD":{"k":14,"n":128}}},{"id":"immune","section":"Immune","item":"Infections and immunoglobulins","caveats":"","excludes":[{"id":"HP:0002719","label":"Recurrent infections"},{"id":"HP:0004313","label":"Decreased circulating immunoglobulin concentration"}],"subitems":[],"documented":0.142,"mi":0.0655,"gain":0.0,"rank":22,"completeness":0.574,"groups":{"Hepato-pulmonary":{"k":21,"n":87},"Leukoencephalopathy":{"k":2,"n":88},"Microcephalic NDD":{"k":6,"n":128}}},{"id":"metabolic","section":"Metabolism","item":"Glucose, lactate, ammonia and acid-base status","caveats":"Values at rest do not exclude abnormalities during crises.","excludes":[{"id":"HP:0001943","label":"Hypoglycemia"},{"id":"HP:0002151","label":"Increased circulating lactate concentration"},{"id":"HP:0001987","label":"Hyperammonemia"},{"id":"HP:0001942","label":"Metabolic acidosis"}],"subitems":[{"id":"HP:0003128","label":"Lactic acidosis"}],"documented":0.178,"mi":0.0684,"gain":0.0,"rank":24,"completeness":0.925,"groups":{"Hepato-pulmonary":{"k":24,"n":87},"Leukoencephalopathy":{"k":9,"n":88},"Microcephalic NDD":{"k":4,"n":128}}},{"id":"thyroid","section":"Endocrine","item":"Thyroid function","caveats":"","excludes":[{"id":"HP:0000821","label":"Hypothyroidism"},{"id":"HP:0000836","label":"Hyperthyroidism"}],"subitems":[],"documented":0.076,"mi":0.0101,"gain":0.0,"rank":28,"completeness":0.255,"groups":{"Hepato-pulmonary":{"k":6,"n":87},"Leukoencephalopathy":{"k":1,"n":88},"Microcephalic NDD":{"k":6,"n":128}}},{"id":"kidney","section":"Kidney","item":"Renal function, urinalysis and renal ultrasound","caveats":"","excludes":[{"id":"HP:0012211","label":"Abnormal renal physiology"},{"id":"HP:0012210","label":"Abnormal renal morphology"}],"subitems":[{"id":"HP:0000093","label":"Proteinuria"},{"id":"HP:0000124","label":"Renal tubular dysfunction"}],"documented":0.172,"mi":0.0379,"gain":0.0,"rank":23,"completeness":0.555,"groups":{"Hepato-pulmonary":{"k":14,"n":87},"Leukoencephalopathy":{"k":2,"n":88},"Microcephalic NDD":{"k":4,"n":128}}},{"id":"heart","section":"Heart","item":"Echocardiography","caveats":"","excludes":[{"id":"HP:0001627","label":"Abnormal heart morphology"},{"id":"HP:0001638","label":"Cardiomyopathy"}],"subitems":[{"id":"HP:0001639","label":"Hypertrophic cardiomyopathy"},{"id":"HP:0001644","label":"Dilated cardiomyopathy"}],"documented":0.172,"mi":0.0046,"gain":0.0,"rank":21,"completeness":0.561,"groups":{"Hepato-pulmonary":{"k":3,"n":87},"Leukoencephalopathy":{"k":6,"n":88},"Microcephalic NDD":{"k":10,"n":128}}},{"id":"skin","section":"Integument","item":"Skin, hair and nail examination","caveats":"","excludes":[{"id":"HP:0001574","label":"Abnormality of the integument"}],"subitems":[{"id":"HP:0001595","label":"Abnormal hair morphology"},{"id":"HP:0000964","label":"Eczematoid dermatitis"},{"id":"HP:0008064","label":"Ichthyosis"}],"documented":0.215,"mi":0.0314,"gain":0.0051,"rank":17,"completeness":1.254,"groups":{"Hepato-pulmonary":{"k":16,"n":87},"Leukoencephalopathy":{"k":6,"n":88},"Microcephalic NDD":{"k":32,"n":128}}},{"id":"face","section":"Head and neck","item":"Dysmorphology examination","caveats":"Requires an explicit statement by an examiner, often a clinical geneticist.","excludes":[{"id":"HP:0000271","label":"Abnormality of the face"}],"subitems":[],"documented":0.304,"mi":0.059,"gain":0.1124,"rank":4,"completeness":0.886,"groups":{"Hepato-pulmonary":{"k":20,"n":87},"Leukoencephalopathy":{"k":14,"n":88},"Microcephalic NDD":{"k":58,"n":128}}},{"id":"msk","section":"Musculoskeletal","item":"Spine and joints","caveats":"","excludes":[{"id":"HP:0002650","label":"Scoliosis"},{"id":"HP:0001371","label":"Flexion contracture"},{"id":"HP:0001387","label":"Joint stiffness"}],"subitems":[],"documented":0.063,"mi":0.0007,"gain":0.0,"rank":25,"completeness":0.257,"groups":{"Hepato-pulmonary":{"k":3,"n":87},"Leukoencephalopathy":{"k":3,"n":88},"Microcephalic NDD":{"k":6,"n":128}}}],"ancestors":{"HP:0000002":[],"HP:0000093":[],"HP:0000124":["HP:0012211"],"HP:0000240":[],"HP:0000252":["HP:0000240","HP:0012443"],"HP:0000256":["HP:0000240"],"HP:0000271":[],"HP:0000364":[],"HP:0000365":["HP:0000364"],"HP:0000407":["HP:0000364","HP:0000365"],"HP:0000478":[],"HP:0000486":["HP:0000478"],"HP:0000505":["HP:0000478"],"HP:0000518":["HP:0000478"],"HP:0000580":["HP:0000478"],"HP:0000639":["HP:0000478"],"HP:0000648":["HP:0000478"],"HP:0000750":["HP:0012759"],"HP:0000821":[],"HP:0000836":[],"HP:0000964":["HP:0001574"],"HP:0001249":["HP:0012759"],"HP:0001250":[],"HP:0001251":[],"HP:0001252":["HP:0003808"],"HP:0001257":["HP:0003808"],"HP:0001260":[],"HP:0001263":["HP:0012759"],"HP:0001270":["HP:0012759"],"HP:0001272":["HP:0012443"],"HP:0001273":["HP:0002500","HP:0012443"],"HP:0001290":["HP:0001252","HP:0003808"],"HP:0001321":["HP:0012443"],"HP:0001324":[],"HP:0001371":[],"HP:0001387":[],"HP:0001394":["HP:0410042"],"HP:0001395":["HP:0410042"],"HP:0001396":[],"HP:0001397":["HP:0410042"],"HP:0001410":[],"HP:0001508":["HP:0004323","HP:0004325"],"HP:0001511":[],"HP:0001518":["HP:0004323","HP:0004325"],"HP:0001541":[],"HP:0001574":[],"HP:0001595":["HP:0001574"],"HP:0001622":[],"HP:0001627":[],"HP:0001638":["HP:0001627"],"HP:0001639":["HP:0001627","HP:0001638"],"HP:0001644":["HP:0001627","HP:0001638"],"HP:0001733":[],"HP:0001738":[],"HP:0001744":[],"HP:0001873":["HP:0011873"],"HP:0001875":["HP:0011893"],"HP:0001888":["HP:0011893"],"HP:0001903":[],"HP:0001935":["HP:0001903"],"HP:0001942":[],"HP:0001943":[],"HP:0001972":["HP:0001903"],"HP:0001987":[],"HP:0002013":[],"HP:0002014":[],"HP:0002015":[],"HP:0002020":[],"HP:0002024":[],"HP:0002071":[],"HP:0002088":[],"HP:0002093":[],"HP:0002098":[],"HP:0002134":["HP:0012443"],"HP:0002151":[],"HP:0002205":["HP:0002088","HP:0002719"],"HP:0002206":["HP:0002088","HP:0006530"],"HP:0002240":["HP:0410042"],"HP:0002353":[],"HP:0002376":["HP:0012759"],"HP:0002500":["HP:0012443"],"HP:0002650":[],"HP:0002719":[],"HP:0002789":[],"HP:0002904":[],"HP:0002910":[],"HP:0003073":[],"HP:0003128":[],"HP:0003808":[],"HP:0004313":[],"HP:0004322":["HP:0000002"],"HP:0004323":[],"HP:0004325":["HP:0004323"],"HP:0005484":["HP:0000240","HP:0000252","HP:0012443"],"HP:0006517":["HP:0002088"],"HP:0006530":["HP:0002088"],"HP:0006554":["HP:0001410"],"HP:0008064":["HP:0001574"],"HP:0008151":[],"HP:0009830":[],"HP:0011097":["HP:0001250"],"HP:0011400":[],"HP:0011873":[],"HP:0011893":[],"HP:0011968":[],"HP:0012210":[],"HP:0012211":[],"HP:0012443":[],"HP:0012444":["HP:0012443"],"HP:0012759":[],"HP:0030948":[],"HP:0031826":[],"HP:0031956":["HP:0002910"],"HP:0031964":["HP:0002910"],"HP:0040129":[],"HP:0100626":["HP:0001410"],"HP:0410042":[],"HP:0410263":[]}};
+const KEY = "aars-checklist-v1";
+const G = DATA.groups, ITEMS = DATA.items, BYID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const LABEL = {}; ITEMS.forEach(i => [...i.excludes, ...i.subitems].forEach(t => LABEL[t.id] = t.label));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank = () => ({patient: {id: "", gene: "", age: "", source: ""}, order: "rank", items: {}});
+let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { return blank(); } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const st = id => state.items[id] || (state.items[id] = {status: null, terms: {}, age: "", illness: false, note: ""});
+const pct = (k, n) => Math.round(100 * k / n);
+const itemTerms = it => { const seen = new Set(); return [...it.excludes, ...it.subitems].filter(t => !seen.has(t.id) && seen.add(t.id)); };
+
+function sorted() {
+  const o = state.order || "rank";
+  return [...ITEMS].sort((a, b) => o === "completeness" ? b.completeness - a.completeness :
+    o === "section" ? a.section.localeCompare(b.section) || a.rank - b.rank : a.rank - b.rank);
+}
+
+function renderItems() {
+  $("#items").style.setProperty("--ng", G.length);
+  $("#items").innerHTML = sorted().map((it, i) => {
+    const s = st(it.id), terms = itemTerms(it);
+    const freq = G.map(g => { const c = it.groups[g.name], p = pct(c.k, c.n);
+      return `<div title="${esc(g.name)}: ${c.k} of ${c.n} published patients">${esc(g.name)} ${p}%
+        <div class="bar"><span style="width:${p}%;background:${g.colour}"></span></div></div>`; }).join("");
+    let detail = "";
+    if (s.status === "normal")
+      detail = `<div class="detail">Recorded as absent: ${it.excludes.map(t => esc(t.label)).join("; ")}
+        <span class="small">(and all more specific terms)</span>${extra(it, s)}</div>`;
+    if (s.status === "abnormal")
+      detail = `<div class="detail">Findings:<ul class="terms">${terms.map(t => `<li><span class="t">${esc(t.label)}
+        <a href="https://hpo.jax.org/browse/term/${t.id}" target="_blank" rel="noopener">${t.id}</a></span>
+        <span class="tri" data-item="${it.id}" data-term="${t.id}">
+        <button data-v="present" class="${s.terms[t.id] === "present" ? "on" : ""}">present</button>
+        <button data-v="absent" class="${s.terms[t.id] === "absent" ? "on" : ""}">absent</button></span></li>`).join("")}
+        </ul>${extra(it, s)}</div>`;
+    return `<article class="item ${s.status || ""}" id="item-${it.id}">
+      <div class="head"><span class="num">${i + 1}</span><div><h3>${esc(it.item)}</h3>
+      <div class="meta"><span class="tag">${esc(it.section)}</span>stated in ${pct(it.documented, 1)}% of published patients</div></div></div>
+      <div class="freq">${freq}</div>
+      <div class="choice" data-item="${it.id}">${[["abnormal", "Abnormal"], ["normal", "Normal"], ["nd", "Not documented"]]
+        .map(([v, l]) => `<button data-v="${v}" class="${s.status === v ? "on" : ""}">${l}</button>`).join("")}</div>
+      ${detail}${it.caveats ? `<p class="caveat">${esc(it.caveats)}</p>` : ""}</article>`;
+  }).join("");
+}
+
+function extra(it, s) {
+  return `<div class="extra" data-item="${it.id}"><input type="text" data-f="age" placeholder="age at exam" value="${esc(s.age)}">
+    <label><input type="checkbox" data-f="illness" ${s.illness ? "checked" : ""}> during intercurrent illness</label>
+    <input type="text" data-f="note" placeholder="note" value="${esc(s.note)}"></div>`;
+}
+
+function collect() {
+  const present = new Map(), absent = new Map(), absentFrom = new Map(), warnings = [];
+  for (const it of ITEMS) {
+    const s = state.items[it.id]; if (!s || !s.status || s.status === "nd") continue;
+    const note = [it.id, s.age && `age ${s.age}`, s.illness && "during intercurrent illness", s.note].filter(Boolean).join("; ");
+    if (s.status === "normal") it.excludes.forEach(t => { absent.set(t.id, note); absentFrom.set(t.id, it); });
+    if (s.status === "abnormal") {
+      const chosen = Object.entries(s.terms).filter(([, v]) => v);
+      if (!chosen.some(([, v]) => v === "present")) warnings.push(`“${it.item}” is abnormal but no finding is marked present.`);
+      chosen.forEach(([t, v]) => (v === "present" ? present : absent).set(t, note));
+    }
+  }
+  // an absent term cannot have a present descendant (HPO true-path rule): the absence is pushed down to
+  // the item's more specific terms that do not lead to a present finding (normal MRI with microcephaly)
+  const leadsTo = (p, a) => p === a || (DATA.ancestors[p] || []).includes(a);
+  for (const a of [...absent.keys()]) {
+    const child = [...present.keys()].find(p => leadsTo(p, a));
+    if (!child) continue;
+    const note = absent.get(a), it = absentFrom.get(a), moved = [];
+    absent.delete(a);
+    for (const t of it ? it.subitems : []) {
+      if (t.id === a || !(DATA.ancestors[t.id] || []).includes(a)) continue;
+      if ([...present.keys()].some(p => leadsTo(p, t.id)) || absent.has(t.id)) continue;
+      absent.set(t.id, note); moved.push(t.label);
+    }
+    warnings.push(`${LABEL[a]} cannot be recorded absent, because ${child === a ? "it is also" : LABEL[child] + " is"} recorded present; ` +
+      (moved.length ? `its more specific terms are recorded absent instead (${moved.join(", ")}).` : "the absence was dropped."));
+  }
+  return {present, absent, warnings};
+}
+
+function renderSide() {
+  const lp = G.map(g => Math.log(g.n)); let used = 0;
+  for (const it of ITEMS) { const s = state.items[it.id]; if (!s || !["abnormal", "normal"].includes(s.status)) continue; used++;
+    G.forEach((g, i) => { const c = it.groups[g.name], p = (c.k + 1) / (c.n + 2); lp[i] += Math.log(s.status === "abnormal" ? p : 1 - p); }); }
+  const m = Math.max(...lp), w = lp.map(x => Math.exp(x - m)), z = w.reduce((x, y) => x + y, 0);
+  $("#post").innerHTML = G.map((g, i) => `<div class="row">${esc(g.name)} <b>${Math.round(100 * w[i] / z)}%</b>
+    <div class="bar"><span style="width:${100 * w[i] / z}%;background:${g.colour}"></span></div></div>`).join("");
+  const n = s => ITEMS.filter(it => state.items[it.id]?.status === s).length;
+  $("#progress").textContent = `${used} item(s) used. Abnormal ${n("abnormal")}, normal ${n("normal")}, not documented ${n("nd")}, unanswered ${ITEMS.length - n("abnormal") - n("normal") - n("nd")}.`;
+  $("#warnings").innerHTML = collect().warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("");
+}
+
+function render() { renderItems(); renderSide(); save(); }
+
+function download(obj, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], {type: "application/json"}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fname = suffix => `${(state.patient.id || "patient").replace(/[^\w.-]+/g, "_")}_${suffix}.json`;
+const checklistBlock = () => ({tool: DATA.title, built: DATA.built, hpo_version: DATA.hpo_version, saved: new Date().toISOString(), state});
+
+function pytheas() {
+  const {present, absent} = collect(), code = t => t.slice(3);
+  return {id: state.patient.id, gene: state.patient.gene ? [state.patient.gene] : [], age_at_record: state.patient.age,
+    source: state.patient.source, symptoms: [...present].map(([t, n]) => [code(t), n, null]),
+    absentsymptoms: [...absent].map(([t, n]) => [code(t), n, null]), checklist: checklistBlock()};
+}
+
+function phenopacket() {
+  const {present, absent} = collect(), f = (t, n, ex) => ({type: {id: t, label: LABEL[t]}, ...(ex ? {excluded: true} : {}), description: n});
+  return {id: `${state.patient.id || "patient"}-checklist`, subject: {id: state.patient.id || "patient"},
+    phenotypicFeatures: [...[...present].map(([t, n]) => f(t, n, false)), ...[...absent].map(([t, n]) => f(t, n, true))],
+    metaData: {created: new Date().toISOString(), createdBy: DATA.title, phenopacketSchemaVersion: "2.0",
+      resources: [{id: "hp", name: "human phenotype ontology", url: "http://purl.obolibrary.org/obo/hp.owl",
+        version: DATA.hpo_version, namespacePrefix: "HP", iriPrefix: "http://purl.obolibrary.org/obo/HP_"}]},
+    extensions: [{name: "checklist", value: JSON.stringify(checklistBlock())}]};
+}
+
+function bindPatient() {
+  $("#gene").innerHTML = `<option value=""></option>` + DATA.genes.map(g => `<option>${g}</option>`).join("") + `<option>other</option>`;
+  const f = {pid: "id", gene: "gene", age: "age", src: "source"};
+  for (const [el, k] of Object.entries(f)) { $("#" + el).value = state.patient[k] || "";
+    $("#" + el).addEventListener("input", e => { state.patient[k] = e.target.value; save(); }); }
+  $("#order").value = state.order || "rank";
+  $("#order").addEventListener("change", e => { state.order = e.target.value; render(); });
+}
+
+$("#items").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const choice = b.closest(".choice"), tri = b.closest(".tri");
+  if (choice) { const s = st(choice.dataset.item); s.status = s.status === b.dataset.v ? null : b.dataset.v; render();
+    document.getElementById("item-" + choice.dataset.item)?.scrollIntoView({block: "nearest"}); }
+  if (tri) { const s = st(tri.dataset.item); s.terms[tri.dataset.term] = s.terms[tri.dataset.term] === b.dataset.v ? null : b.dataset.v; render(); }
+});
+$("#items").addEventListener("change", e => {
+  const box = e.target.closest(".extra"); if (!box) return;
+  const s = st(box.dataset.item), f = e.target.dataset.f;
+  s[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; renderSide(); save();
+});
+$("#new").addEventListener("click", () => { if (confirm("Clear the current patient?")) { const o = state.order; state = blank(); state.order = o; bindValues(); render(); } });
+$("#open").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const obj = JSON.parse(await file.text());
+    const block = obj.checklist || JSON.parse((obj.extensions || []).find(x => x.name === "checklist")?.value || "null");
+    if (!block?.state) throw new Error("no checklist state in this file");
+    state = block.state; bindValues(); render();
+  } catch (err) { alert("Could not open the file: " + err.message); }
+  e.target.value = "";
+});
+$("#savePy").addEventListener("click", () => download(pytheas(), fname("pytheas")));
+$("#savePp").addEventListener("click", () => download(phenopacket(), fname("phenopacket")));
+function bindValues() { $("#pid").value = state.patient.id || ""; $("#gene").value = state.patient.gene || "";
+  $("#age").value = state.patient.age || ""; $("#src").value = state.patient.source || ""; $("#order").value = state.order || "rank"; }
+
+const total = G.reduce((x, g) => x + g.n, 0);
+$("#method").textContent = `Items are ordered by how much each one adds, given the items above it, to telling apart the ` +
+  `${G.length} phenotypic groups found in ${total} published patients (${G.map(g => `${g.name}, ${g.n}`).join("; ")}), ` +
+  `measured as conditional mutual information with a small-sample correction. Bars show the share of published patients of ` +
+  `each group with an abnormal finding for the item; findings not mentioned in a publication count as not abnormal, so these ` +
+  `shares are lower bounds. "Most informative findings" orders items by the total uncertainty of the findings they settle, ` +
+  `whatever the group. Built ${DATA.built}; HPO version ${DATA.hpo_version}.`;
+bindPatient(); render();
+</script>
+</body>
+</html>
